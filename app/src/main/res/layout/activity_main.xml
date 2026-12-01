@@ -131,13 +131,16 @@
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
+                <!-- The dashboard native: a fixed height, shown only if it is ready when the
+                     screen opens, and at least native_ad_clearance from the pager and the
+                     category list. -->
                 <FrameLayout
                     android:id="@+id/adFrameLayout"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="@dimen/native_ad_slot_height"
                     app:layout_constraintTop_toBottomOf="@id/clViewPager"
                     android:layout_marginHorizontal="@dimen/_10sdp"
-                    android:layout_marginTop="@dimen/_4sdp"
+                    android:layout_marginTop="@dimen/native_ad_clearance"
                     android:visibility="gone"
                     android:elevation="@dimen/_8sdp"
                     app:layout_constraintEnd_toEndOf="parent"
@@ -148,7 +151,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:layout_constraintEnd_toEndOf="parent"
-                    android:layout_marginVertical="@dimen/_10sdp"
+                    android:layout_marginTop="@dimen/native_ad_clearance"
+                    android:layout_marginBottom="@dimen/_10sdp"
+                    app:layout_goneMarginTop="@dimen/_10sdp"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/adFrameLayout">
 
@@ -453,6 +458,43 @@
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintStart_toEndOf="@+id/txt4"
+                    />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <!-- Google's consent form again; shown only where the law requires it. -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/btnPrivacyChoices"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_42sdp"
+                android:layout_marginHorizontal="@dimen/_10sdp"
+                android:padding="@dimen/_8sdp"
+                android:layout_marginTop="@dimen/_4sdp"
+                android:visibility="gone"
+                android:background="@drawable/bg_transparent_ripple_square"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/btnPrivacy">
+
+                <ImageView
+                    android:id="@+id/txt5"
+                    android:layout_width="@dimen/_16sdp"
+                    android:src="@drawable/ic_privacy"
+                    android:layout_height="@dimen/_16sdp"
+                    android:layout_margin="@dimen/_10sdp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Privacy Choices"
+                    android:layout_margin="@dimen/_10sdp"
+                    android:textColor="@color/clr_txt1"
+                    android:textSize="16sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toEndOf="@+id/txt5"
                     />
             </androidx.constraintlayout.widget.ConstraintLayout>
 

@@ -30,8 +30,10 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.example.motivational.qoutes.R
 import com.example.motivational.qoutes.adapters.AdapterCategories
+import com.example.motivational.qoutes.ads.AdConsent
 import com.example.motivational.qoutes.ads.AdmobNativeAds
 import com.example.motivational.qoutes.ads.Ads
+import com.example.motivational.qoutes.ads.InterstitialCallBack
 import com.example.motivational.qoutes.database.Category
 import com.example.motivational.qoutes.database.QuotModel
 import com.example.motivational.qoutes.database.QuotViewModel
@@ -67,6 +69,8 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         setCategoriesRecyclerView()
 
 
+        // Shown only if a native is ready now, before the first layout: it never appears late
+        // and pushes the list down. Its slot has a fixed height.
         AdmobNativeAds.showNativeAd(this, Ads.dashboardNativeAm, binding.adFrameLayout)
 
 
@@ -128,16 +132,13 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         arrListTrendingKerosil.clear()
         CoroutineScope(Dispatchers.IO).launch {
             val trndLst = vMdl.readByCat("")
-            if (trndLst.size > 0) {
-                binding.quotesViewPager.visibility = View.VISIBLE
-                for (i in 0 until 6) {
-                    arrListTrendingKerosil.add(trndLst[i])
-                }
-            } else {
-                binding.quotesViewPager.visibility = View.GONE
+            for (i in 0 until minOf(6, trndLst.size)) {
+                arrListTrendingKerosil.add(trndLst[i])
             }
 
             runOnUiThread {
+                binding.quotesViewPager.visibility =
+                    if (trndLst.isNotEmpty()) View.VISIBLE else View.GONE
                 binding.quotesViewPager.adapter = QuotesPagerAdapter(this@MainActivity)
                 TabLayoutMediator(
                     binding.tabLayoutOnBoardingScreen,
@@ -228,6 +229,13 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
             binding.drawerLayout.closeDrawers()
         }
 
+        // Google's consent form again, where the law requires the choice to be offered.
+        updatePrivacyChoices()
+        binding.btnPrivacyChoices.setOnClickListener {
+            binding.drawerLayout.closeDrawers()
+            AdConsent.showPrivacyOptions(this) { updatePrivacyChoices() }
+        }
+
         binding.btnFav.setOnClickListener {
             binding.drawerLayout.closeDrawers()
             startActivity(
@@ -255,6 +263,11 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
             }, 6000
         )
 
+    }
+
+    private fun updatePrivacyChoices() {
+        binding.btnPrivacyChoices.visibility =
+            if (AdConsent.privacyOptionsRequired(this)) View.VISIBLE else View.GONE
     }
 
     private fun kerosilSpinner() {
@@ -355,12 +368,21 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         binding.recyclerPopularCats.adapter =
             AdapterCategories(this, arrCategories, object : InterfaceCatClick {
                 override fun onClick(catName: String) {
-                    startActivity(
-                        Intent(
-                            this@MainActivity,
-                            FullViewActivity::class.java
-                        ).putExtra("cat", catName).putExtra("pos", 0)
-                    )
+                    // Opening a category is the natural break for the dashboard interstitial:
+                    // every 3rd one at most, 60 s apart, 6 per session (AdPacing).
+                    Ads.showInterstitialAtBreak(
+                        this@MainActivity,
+                        Ads.dashboardIntAm,
+                        object : InterstitialCallBack {
+                            override fun onDismiss() {
+                                startActivity(
+                                    Intent(
+                                        this@MainActivity,
+                                        FullViewActivity::class.java
+                                    ).putExtra("cat", catName).putExtra("pos", 0)
+                                )
+                            }
+                        })
                 }
             })
 

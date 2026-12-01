@@ -139,17 +139,10 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
         }
 
 
+        // Back just closes the screen: no interstitial on Back or exit.
         binding.btnBack.setOnClickListener {
-            onBackPressed()
+            finish()
         }
-    }
-
-    override fun onBackPressed() {
-        Ads.showInterstitial(this, Ads.backQuoteStudioIntAm, object : InterstitialCallBack{
-            override fun onDismiss() {
-                finish()
-            }
-        })
     }
 
     private inner class QuotesPagerAdapter(fa: FragmentActivity) : FragmentStateAdapter(fa) {

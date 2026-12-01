@@ -3,7 +3,6 @@ package com.example.motivational.qoutes.ads
 import android.app.Activity
 import android.content.Context
 import android.util.Log
-import com.example.motivational.qoutes.utils.UtilSharedPerefs
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -11,6 +10,11 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 
+/**
+ * One cached interstitial. It loads only after consent ([AdConsent.canRequestAds]) and shows
+ * only through [showInterstitial], which callers reach at a natural break that
+ * [AdPacing.onQualifyingAction] allowed.
+ */
 object AdmobInterstitialAd {
     var interAdmob: InterstitialAd? = null
     var isIntLoading = false
@@ -24,7 +28,11 @@ object AdmobInterstitialAd {
             return
         }
 
-        if (UtilSharedPerefs.getPurchasedStatus(context)) {
+        if (!AdConsent.canRequestAds(context)) {
+            return
+        }
+
+        if (isIntLoading || interAdmob != null || !AdPacing.sessionCapLeft()) {
             return
         }
 
@@ -32,7 +40,7 @@ object AdmobInterstitialAd {
 
         val admobRequest = AdRequest.Builder().build()
         InterstitialAd.load(
-            context,
+            context.applicationContext,
             adId,
             admobRequest,
             object : InterstitialAdLoadCallback() {
@@ -54,24 +62,29 @@ object AdmobInterstitialAd {
         )
     }
 
-        fun showInterstitial(activity: Activity, callback: InterstitialCallBack?) {
-        if (interAdmob == null) {
+    /**
+     * Shows the cached interstitial when consent and the frequency caps allow it, else goes
+     * straight on. [callback]'s onDismiss runs exactly once, after the ad is closed.
+     */
+    fun showInterstitial(activity: Activity, callback: InterstitialCallBack?) {
+        val ad = interAdmob
+        if (ad == null || !AdConsent.canRequestAds(activity) || !AdPacing.fullScreenAllowed()) {
             callback?.onDismiss()
             return
         }
+        interAdmob = null
 
-        interAdmob?.show(activity)
-        interAdmob?.fullScreenContentCallback = object : FullScreenContentCallback() {
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
                 Log.d("interAdmobShow", "Ad was dismissed.")
-                interAdmob = null
-//                loadInterAdmob(activity)
+                AdPacing.onFullScreenClosed()
                 callback?.onDismiss()
+                loadInterAdmob(activity)
             }
 
             override fun onAdFailedToShowFullScreenContent(adError: AdError) {
                 Log.d("interAdmobShow", "Ad failed to show." + adError.message + adError.code)
-                interAdmob = null
+                AdPacing.onFullScreenClosed()
                 callback?.onDismiss()
             }
 
@@ -79,56 +92,8 @@ object AdmobInterstitialAd {
                 Log.d("interAdmobShow", "Ad showed fullscreen content.")
             }
         }
-
-    }
-
-    fun loadAndShowInterstitial(activity: Activity, adId: String, callback: LoadAdCallBack) {
-        val admobRequest = AdRequest.Builder().build()
-        InterstitialAd.load(
-            activity,
-            adId,
-            admobRequest,
-            object : InterstitialAdLoadCallback() {
-                override fun onAdFailedToLoad(adError: LoadAdError) {
-                    Log.d("loadAdmob?", adError.message + adError.code)
-                    callback.onFailed()
-                }
-
-                override fun onAdLoaded(interstitialAd: InterstitialAd) {
-                    Log.d("loadAdmob?", "Ad was loaded.")
-
-                    callback.onLoaded(interstitialAd)
-                }
-            }
-        )
-    }
-
-    fun showOnDemandInterstitial(
-        activity: Activity,
-        interstitialAd: InterstitialAd?,
-        callback: InterstitialCallBack
-    ) {
-        if (interstitialAd == null) {
-            callback.onDismiss()
-        } else {
-            interstitialAd.show(activity)
-
-            interstitialAd.fullScreenContentCallback = object : FullScreenContentCallback() {
-                override fun onAdDismissedFullScreenContent() {
-                    Log.d("interAdmobShow", "Ad was dismissed.")
-                    callback.onDismiss()
-                }
-
-                override fun onAdFailedToShowFullScreenContent(adError: AdError) {
-                    Log.d("interAdmobShow", "Ad failed to show." + adError.message + adError.code)
-                    callback.onDismiss()
-                }
-
-                override fun onAdShowedFullScreenContent() {
-                    Log.d("interAdmobShow", "Ad showed fullscreen content.")
-                }
-            }
-        }
+        AdPacing.onFullScreenShown()
+        ad.show(activity)
     }
 
 }

@@ -6,4 +6,8 @@
     <dimen name="padding">8dp</dimen>
     <dimen name="extra_padding">32dp</dimen>
     <dimen name="fab_padding">16dp</dimen>
+    <!-- The height reserved for a native ad before it loads, so it never moves anything. -->
+    <dimen name="native_ad_slot_height">@dimen/_130sdp</dimen>
+    <!-- The clear space between a native ad and any button of the app. -->
+    <dimen name="native_ad_clearance">24dp</dimen>
 </resources>

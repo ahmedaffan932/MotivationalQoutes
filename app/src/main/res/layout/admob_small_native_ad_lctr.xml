@@ -4,31 +4,35 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/small_ad_view"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:layoutDirection="ltr"
     android:background="@drawable/ads_bg"
     android:padding="@dimen/_4sdp">
 
+    <!-- Fills the slot the screen reserves (@dimen/native_ad_slot_height). -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="match_parent">
 
+        <!-- The "Ad" badge: always visible, high contrast. -->
         <TextView
+            android:id="@+id/ad_badge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/_8sdp"
-            android:layout_marginEnd="@dimen/_8sdp"
+            android:layout_marginStart="@dimen/_4sdp"
+            android:background="@drawable/bg_cl_remove_ads"
+            android:backgroundTint="@color/clr_dark_yellow"
             android:gravity="center"
-            android:textSize="10sp"
             android:paddingStart="@dimen/_6sdp"
-            android:paddingTop="@dimen/_2sdp"
+            android:paddingTop="@dimen/_1sdp"
             android:paddingEnd="@dimen/_6sdp"
-            android:paddingBottom="@dimen/_2sdp"
-            app:layout_constraintTop_toTopOf="parent"
+            android:paddingBottom="@dimen/_1sdp"
+            android:text="Ad"
+            android:textColor="@color/black"
+            android:textSize="11sp"
+            android:textStyle="bold"
             app:layout_constraintStart_toStartOf="@id/guide_vertical"
-            android:text="AD"
-            android:textColor="@color/gray_700"
-            android:textStyle="bold" />
+            app:layout_constraintTop_toTopOf="parent" />
 
         <com.google.android.gms.ads.nativead.MediaView
             android:id="@+id/ad_media"
@@ -38,7 +42,7 @@
             app:layout_constraintBottom_toBottomOf="@id/ad_call_to_action"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toLeftOf="@id/guide_vertical"
-            app:layout_constraintTop_toTopOf="@id/details_small_admob" />
+            app:layout_constraintTop_toTopOf="parent" />
 
         <LinearLayout
             android:id="@+id/details_small_admob"
@@ -49,7 +53,7 @@
             app:layout_constraintBottom_toTopOf="@id/ad_call_to_action"
             app:layout_constraintLeft_toRightOf="@id/guide_vertical"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/ad_badge">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -157,7 +161,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_margin="@dimen/_4sdp"
-            android:backgroundTint="@color/clr_dark_yellow"
+            android:backgroundTint="@color/white"
             android:background="@drawable/bg_main_rounded"
             android:paddingVertical="@dimen/padding_10"
             android:gravity="center"

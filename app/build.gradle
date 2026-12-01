@@ -44,10 +44,25 @@ android {
 //        jvmTarget = '1.8'
 //        jvmTarget = "17" // or "11", or "1.8"
         jvmTarget = "11"
+        // play-services-ads 25.x is built with Kotlin 2.3, and this project's Kotlin is 1.9.22.
+        // The app only calls the SDK's Java API, so read the newer metadata instead of moving
+        // Kotlin, Hilt and Room to new major versions in a policy fix.
+        freeCompilerArgs += ["-Xskip-metadata-version-check"]
     }
     buildFeatures {
         buildConfig true
         viewBinding true
+    }
+}
+
+// play-services-ads 25.x asks for kotlin-stdlib 2.1.0, whose metadata neither this project's
+// Kotlin 1.9.22 nor Room 2.6.1's annotation processor can read ("maximum supported version is
+// 2.0.0"). The ads SDK, ads-api, UMP 4.0.0 and hsdp were checked: every kotlin-stdlib member
+// they call already exists in 2.0.21 (in fact in 1.9.20). So keep the standard library at 2.0.21
+// instead of moving Kotlin, Room and Hilt to new major versions in a policy fix.
+configurations.configureEach {
+    resolutionStrategy {
+        force 'org.jetbrains.kotlin:kotlin-stdlib:2.0.21'
     }
 }
 
@@ -93,6 +108,8 @@ dependencies {
 
     implementation 'com.squareup.picasso:picasso:2.71828'
 
-    implementation 'com.google.android.gms:play-services-ads:22.5.0'
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    // Google's consent message (GDPR and US states) before any ad is requested.
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
 
 }

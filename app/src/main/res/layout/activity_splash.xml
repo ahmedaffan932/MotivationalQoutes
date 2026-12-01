@@ -59,11 +59,16 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <!-- Start sits above the reserved ad slot with native_ad_clearance between them. The slot
+         has a fixed height and is never resized while Start is on screen, so Start never moves. -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/btnStart"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:layout_margin="@dimen/fab_padding"
+        android:layout_marginHorizontal="@dimen/fab_padding"
+        android:layout_marginTop="@dimen/fab_padding"
+        android:layout_marginBottom="@dimen/native_ad_clearance"
+        app:layout_goneMarginBottom="@dimen/native_ad_clearance"
         android:visibility="invisible"
         android:backgroundTint="@color/clr_dark_yellow"
         android:elevation="@dimen/fab_padding"
@@ -88,10 +93,11 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- The native's slot: its final height is reserved before the ad loads. -->
     <FrameLayout
         android:id="@+id/nativeAdFrameLayout"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/native_ad_slot_height"
         android:layout_margin="@dimen/padding"
         app:layout_constraintBottom_toBottomOf="parent"/>
 

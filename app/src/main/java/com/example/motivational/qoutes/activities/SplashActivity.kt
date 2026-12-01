@@ -13,10 +13,10 @@ import android.view.animation.AnimationUtils
 import androidx.appcompat.app.AppCompatActivity
 import com.example.motivational.qoutes.BuildConfig
 import com.example.motivational.qoutes.R
+import com.example.motivational.qoutes.ads.AdConsent
 import com.example.motivational.qoutes.ads.AdmobInterstitialAd
 import com.example.motivational.qoutes.ads.AdmobNativeAds
 import com.example.motivational.qoutes.ads.Ads
-import com.example.motivational.qoutes.ads.InterstitialCallBack
 import com.example.motivational.qoutes.ads.LoadAdCallBack
 import com.example.motivational.qoutes.database.QuotModel
 import com.example.motivational.qoutes.databinding.ActivitySplashBinding
@@ -36,8 +36,9 @@ import com.google.gson.Gson
 @SuppressLint("CustomSplashScreen")
 class SplashActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySplashBinding
-    private var isIntAdLoaded = false
-    private var isNativeAdLoaded = false
+
+    /** The native is shown, failed, or will not be requested: Start need not wait for it. */
+    private var isNativeSettled = false
     private var isStartButtonVisible = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -108,10 +109,18 @@ class SplashActivity : AppCompatActivity() {
             }.start()
         }
 
+        // No ads at all (the purchased flag): the ad slot is not drawn, as before.
+        if (!AdConsent.adsWanted(this)) {
+            binding.nativeAdFrameLayout.visibility = View.GONE
+            isNativeSettled = true
+        }
+
+        // Start appears once the native is settled (from 3 s on), or after 12 s at the latest.
+        // The native's slot has a fixed height, so a native never moves Start.
         object : CountDownTimer(12000, 3000) {
             @SuppressLint("SetTextI18n")
             override fun onTick(p0: Long) {
-                if (isIntAdLoaded && isNativeAdLoaded) {
+                if (isNativeSettled && p0 <= 9000) {
                     showStartButton()
                 }
             }
@@ -121,32 +130,43 @@ class SplashActivity : AppCompatActivity() {
             }
         }.start()
 
-        AdmobNativeAds.loadAdmobNative(this, callBack = object : LoadAdCallBack {
-            override fun onLoaded(interstitialAd: InterstitialAd?) {
-                isNativeAdLoaded = true
-                AdmobNativeAds.showNativeAd(
-                    this@SplashActivity,
-                    Ads.splashNative,
-                    binding.nativeAdFrameLayout
-                )
+        // Google's consent message first; ads load only when canRequestAds() is true.
+        AdConsent.gather(this) { canRequestAds ->
+            if (isFinishing || isDestroyed) return@gather
+            if (!canRequestAds) {
+                // No ad will come: drop the empty slot while Start is not on screen yet.
+                if (!isStartButtonVisible) binding.nativeAdFrameLayout.visibility = View.GONE
+                isNativeSettled = true
+                return@gather
             }
-        })
+            AdmobNativeAds.loadAdmobNative(this, callBack = object : LoadAdCallBack {
+                override fun onLoaded(interstitialAd: InterstitialAd?) {
+                    // A native that arrives after Start is on screen is kept for the dashboard.
+                    if (isStartButtonVisible || isFinishing || isDestroyed) return
+                    val shown = AdmobNativeAds.showNativeAd(
+                        this@SplashActivity,
+                        Ads.splashNative,
+                        binding.nativeAdFrameLayout
+                    )
+                    // Keep the reserved slot either way.
+                    if (!shown) binding.nativeAdFrameLayout.visibility = View.INVISIBLE
+                    isNativeSettled = true
+                }
 
-        Handler(Looper.getMainLooper()).postDelayed({
-            AdmobInterstitialAd.loadInterAdmob(this,
-                callback = object : LoadAdCallBack {
-                    override fun onLoaded(interstitialAd: InterstitialAd?) {
-                        isIntAdLoaded = true
-                    }
-                })
-        }, 1000)
-
-        binding.btnStart.setOnClickListener {
-            Ads.showInterstitial(this, Ads.dashboardIntAm, object : InterstitialCallBack{
-                override fun onDismiss() {
-                    startActivity(Intent(this@SplashActivity, MainActivity::class.java))
+                override fun onFailed() {
+                    isNativeSettled = true
                 }
             })
+
+            // Preloaded for a later natural break (opening a category); never shown here.
+            Handler(Looper.getMainLooper()).postDelayed({
+                AdmobInterstitialAd.loadInterAdmob(applicationContext)
+            }, 1000)
+        }
+
+        // No interstitial on Start: the app has just launched and the user has seen no content.
+        binding.btnStart.setOnClickListener {
+            startActivity(Intent(this@SplashActivity, MainActivity::class.java))
         }
     }
 
@@ -179,39 +199,36 @@ class SplashActivity : AppCompatActivity() {
                     Ads.inBetweenQuotesNativeAm = ""
                     Ads.quoteStudioCollapsingBannerAm = ""
                 } else {
-                    Ads.settingIntAm = remoteConfig.getString("settingIntAm").trim()
+                    // Every ad value is clamped (Ads.clamp*): Remote Config can switch a
+                    // placement off, never make it riskier than the limits in code.
+                    Ads.settingIntAm = Ads.clampSwitch(remoteConfig.getString("settingIntAm"))
                     Ads.proMonthlyKey = remoteConfig.getString("proMonthlyKey").trim()
-                    Ads.dashboardIntAm = remoteConfig.getString("dashboardIntAm").trim()
+                    Ads.dashboardIntAm = Ads.clampSwitch(remoteConfig.getString("dashboardIntAm"))
                     Ads.proLifeTimeKey = remoteConfig.getString("proLifeTimeKey").trim()
                     Ads.proMonthlyPrice = remoteConfig.getString("proMonthlyPrice").trim()
-                    Ads.quoteStudioIntAm = remoteConfig.getString("quoteStudioIntAm").trim()
-                    Ads.backSettingIntAm = remoteConfig.getString("backSettingIntAm").trim()
+                    Ads.quoteStudioIntAm =
+                        Ads.clampSwitch(remoteConfig.getString("quoteStudioIntAm"))
+                    // Interstitials on Back are gone; these two keys can no longer turn them on.
+                    Ads.backSettingIntAm = ""
                     Ads.proLifeTimePrice = remoteConfig.getString("proLifeTimePrice").trim()
-                    Ads.dashboardNativeAm = remoteConfig.getString("dashboardNativeAm").trim()
-                    Ads.backQuoteStudioIntAm = remoteConfig.getString("backQuoteStudioIntAm").trim()
+                    Ads.dashboardNativeAm =
+                        Ads.clampNative(remoteConfig.getString("dashboardNativeAm"))
+                    Ads.backQuoteStudioIntAm = ""
                     Ads.quoteStudioNativeAndBannerAm =
-                        remoteConfig.getString("quoteStudioNativeAndBannerAm").trim()
+                        Ads.clampSwitch(remoteConfig.getString("quoteStudioNativeAndBannerAm"))
                     Ads.dashboardBannerAm =
-                        remoteConfig.getString("dashboardBannerAm").trim()
+                        Ads.clampSwitch(remoteConfig.getString("dashboardBannerAm"))
                     Ads.inBetweenQuotesNativeAm =
-                        remoteConfig.getString("inBetweenQuotesNativeAm").trim()
+                        Ads.clampNative(remoteConfig.getString("inBetweenQuotesNativeAm"))
                     Ads.quoteStudioCollapsingBannerAm =
-                        remoteConfig.getString("quoteStudioCollapsingBannerAm").trim()
+                        Ads.clampSwitch(remoteConfig.getString("quoteStudioCollapsingBannerAm"))
                 }
-                try {
-                    Ads.inBetweenQuotesNativeAdPosition =
-                        remoteConfig.getString("inBetweenQuotesNativeAdPosition").toInt()
-                } catch (exc: Exception) {
-                    Ads.inBetweenQuotesNativeAdPosition = 0
-                    exc.printStackTrace()
-                }
-                try {
-                    Ads.inBetweenQuotesNativeAdStartingIndex =
-                        remoteConfig.getString("inBetweenQuotesNativeAdStartingIndex").toInt()
-                } catch (exc: Exception) {
-                    Ads.inBetweenQuotesNativeAdStartingIndex = 0
-                    exc.printStackTrace()
-                }
+                Ads.inBetweenQuotesNativeAdPosition = Ads.clampInBetweenPosition(
+                    remoteConfig.getString("inBetweenQuotesNativeAdPosition")
+                )
+                Ads.inBetweenQuotesNativeAdStartingIndex = Ads.clampInBetweenStart(
+                    remoteConfig.getString("inBetweenQuotesNativeAdStartingIndex")
+                )
             }
         }
     }
