@@ -93,13 +93,20 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- The native's slot: its final height is reserved before the ad loads. -->
+    <!-- The native's slot: its final height is reserved before the ad loads. It sits above the
+         navigation bar, so the bar never covers any part of the ad. -->
     <FrameLayout
         android:id="@+id/nativeAdFrameLayout"
         android:layout_width="match_parent"
         android:layout_height="@dimen/native_ad_slot_height"
         android:layout_margin="@dimen/padding"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:layout_constraintBottom_toTopOf="@id/navigationBarSpace"/>
 
+    <!-- As tall as the navigation bar (set in SplashActivity): Android 15+ draws the app under it. -->
+    <Space
+        android:id="@+id/navigationBarSpace"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

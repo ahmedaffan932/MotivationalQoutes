@@ -25,6 +25,7 @@ import com.example.motivational.qoutes.utils.UtilLists
 import com.example.motivational.qoutes.utils.Misc
 import com.example.motivational.qoutes.utils.Misc.setupRoomDb
 import com.example.motivational.qoutes.utils.Misc.unZipFolder
+import com.example.motivational.qoutes.utils.SystemBars
 import com.example.motivational.qoutes.utils.UtilSharedPerefs
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.firebase.analytics.ktx.analytics
@@ -65,6 +66,8 @@ class SplashActivity : AppCompatActivity() {
             if (quotOfSp >= UtilLists.quoteSplash.size - 1) 0 else quotOfSp + 1
         )
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN
+        // The ad slot and Start stay above the navigation bar (Android 15+ draws under it).
+        SystemBars.sizeToNavigationBar(binding.navigationBarSpace)
         supportActionBar?.hide()
         setupRemoteConfig()
         unZipFolder()

@@ -44,6 +44,7 @@ import com.example.motivational.qoutes.fragments.TrendingFragment
 import com.example.motivational.qoutes.interfaces.InterfaceCatClick
 import com.example.motivational.qoutes.interfaces.InterfaceUserInterfere
 import com.example.motivational.qoutes.utils.NotificationScheduler
+import com.example.motivational.qoutes.utils.SystemBars
 import com.example.motivational.qoutes.utils.UtilLists
 import com.example.motivational.qoutes.utils.Misc
 import com.google.android.material.tabs.TabLayoutMediator
@@ -65,6 +66,9 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Android 15+ draws under the system bars: keep the menu (and its Privacy Choices row),
+        // the favourites button and the native ad out from under them.
+        SystemBars.padTopAndBottom(binding.mainView)
 
         setCategoriesRecyclerView()
 
