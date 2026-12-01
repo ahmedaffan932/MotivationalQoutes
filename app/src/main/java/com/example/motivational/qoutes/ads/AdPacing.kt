@@ -1,6 +1,7 @@
 package com.example.motivational.qoutes.ads
 
 import android.os.SystemClock
+import androidx.annotation.VisibleForTesting
 
 /**
  * Frequency caps for full-screen ads, for one session (the app's process).
@@ -18,12 +19,14 @@ object AdPacing {
     const val MIN_GAP_MS = 60_000L
     const val MAX_FULL_SCREEN_PER_SESSION = 6
 
+    /** Milliseconds since boot; unit tests swap in their own clock. */
+    @VisibleForTesting
+    var clock: () -> Long = { SystemClock.elapsedRealtime() }
+
     private var qualifyingActions = 0
     private var fullScreenShown = 0
-    private var lastFullScreenAt = 0L
+    private var lastFullScreenAt: Long? = null
     private var showing = false
-
-    private fun now() = SystemClock.elapsedRealtime()
 
     /** Counts one natural break. True when this one may carry an interstitial. */
     fun onQualifyingAction(): Boolean {
@@ -35,7 +38,8 @@ object AdPacing {
     fun fullScreenAllowed(): Boolean {
         if (showing) return false
         if (fullScreenShown >= MAX_FULL_SCREEN_PER_SESSION) return false
-        if (lastFullScreenAt != 0L && now() - lastFullScreenAt < MIN_GAP_MS) return false
+        val last = lastFullScreenAt
+        if (last != null && clock() - last < MIN_GAP_MS) return false
         return true
     }
 
@@ -45,11 +49,20 @@ object AdPacing {
     fun onFullScreenShown() {
         showing = true
         fullScreenShown++
-        lastFullScreenAt = now()
+        lastFullScreenAt = clock()
     }
 
     fun onFullScreenClosed() {
         showing = false
-        lastFullScreenAt = now()
+        lastFullScreenAt = clock()
+    }
+
+    /** A fresh session, for unit tests. */
+    @VisibleForTesting
+    fun reset() {
+        qualifyingActions = 0
+        fullScreenShown = 0
+        lastFullScreenAt = null
+        showing = false
     }
 }

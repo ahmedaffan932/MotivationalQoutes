@@ -21,11 +21,16 @@ object AdConsent {
     private const val TAG = "AdConsent"
 
     /**
-     * The owner's test phones, so release builds there get test ads and never count as real
-     * traffic. AdMob prints a phone's hashed id in logcat the first time it requests an ad.
+     * Test phones, so their requests get test ads and never count as real traffic. AdMob prints
+     * a phone's hashed id in logcat ("setTestDeviceIds") the first time this app requests an ad.
+     *
+     * The one entry was copied from Verso (ResumeBuilder), where it was logged on the owner's
+     * Galaxy Note20 Ultra. AdMob hashes ANDROID_ID, which differs per app signing key, so it
+     * probably does NOT cover this app. Add this app's own id from logcat, or register the phone
+     * in AdMob > Settings > Test devices, which covers every app on the account.
      */
     private val TEST_DEVICE_IDS = listOf(
-        "8EAF04594BDA64ED97924287FE7449A9", // Galaxy Note20 Ultra (SM-N986U1), release signing
+        "8EAF04594BDA64ED97924287FE7449A9", // Note20 Ultra under Verso's signing key
     )
 
     private var requested = false

@@ -265,6 +265,12 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
 
     }
 
+    override fun onResume() {
+        super.onResume()
+        // The consent answer can arrive after this screen opened.
+        updatePrivacyChoices()
+    }
+
     private fun updatePrivacyChoices() {
         binding.btnPrivacyChoices.visibility =
             if (AdConsent.privacyOptionsRequired(this)) View.VISIBLE else View.GONE

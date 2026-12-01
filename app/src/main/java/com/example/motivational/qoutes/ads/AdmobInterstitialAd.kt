@@ -3,6 +3,8 @@ package com.example.motivational.qoutes.ads
 import android.app.Activity
 import android.content.Context
 import android.util.Log
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -68,7 +70,9 @@ object AdmobInterstitialAd {
      */
     fun showInterstitial(activity: Activity, callback: InterstitialCallBack?) {
         val ad = interAdmob
-        if (ad == null || !AdConsent.canRequestAds(activity) || !AdPacing.fullScreenAllowed()) {
+        if (ad == null || !AdConsent.canRequestAds(activity) || !AdPacing.fullScreenAllowed() ||
+            !isInFront(activity)
+        ) {
             callback?.onDismiss()
             return
         }
@@ -94,6 +98,16 @@ object AdmobInterstitialAd {
         }
         AdPacing.onFullScreenShown()
         ad.show(activity)
+    }
+
+    /**
+     * True only while [activity] is in front of the user. A full-screen ad never starts once the
+     * user has left the app or the screen is closing; the cached ad then stays for a later break.
+     */
+    private fun isInFront(activity: Activity): Boolean {
+        if (activity.isFinishing || activity.isDestroyed) return false
+        val owner = activity as? LifecycleOwner ?: return false
+        return owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
     }
 
 }
