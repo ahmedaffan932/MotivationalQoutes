@@ -23,7 +23,9 @@ android {
     buildTypes {
         release {
             applicationIdSuffix ".quotes.motivation.quotesforyou.quotesandstatus"
-            minifyEnabled false
+            // R8: shrink, optimise and obfuscate the release build (keep rules in proguard-rules.pro).
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         debug {

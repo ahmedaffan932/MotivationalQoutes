@@ -1,21 +1,32 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# R8 keep rules for the release build (minifyEnabled true, shrinkResources true).
+# Libraries that ship their own consumer rules (AndroidX, Room, Hilt, Firebase, Play Billing,
+# Google Mobile Ads, UMP, Lottie) need nothing here.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Readable Crashlytics stack traces: keep line numbers, hide the source file names.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# Gson 2.9 has no bundled rules. It reads field names and generic signatures by reflection.
+-keepattributes Signature,*Annotation*,InnerClasses,EnclosingMethod
+-dontwarn sun.misc.**
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+-keep class * implements com.google.gson.TypeAdapterFactory
+-keep class * implements com.google.gson.JsonSerializer
+-keep class * implements com.google.gson.JsonDeserializer
+-keepclassmembers,allowobfuscation class * {
+    @com.google.gson.annotations.SerializedName <fields>;
+}
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Models parsed with Gson (quotes.json from assets, notification and intent extras) and stored
+# with Room: their field names are the JSON keys and the column names, so keep them as they are.
+-keep class com.example.motivational.qoutes.database.QuotModel { *; }
+-keep class com.example.motivational.qoutes.database.Category { *; }
+
+# Room type converters (Gson inside).
+-keep class com.example.motivational.qoutes.database.CustomObjectConverter { *; }
+
+# Picasso's optional OkHttp 3 downloader is not used.
+-dontwarn com.squareup.okhttp.**
+-dontwarn okhttp3.**
+-dontwarn okio.**
