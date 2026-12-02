@@ -147,13 +147,11 @@ class FullScreenQuoteFragment : Fragment() {
             textToSpeechEngine.speak(param1?.Quote, TextToSpeech.QUEUE_FLUSH, null, "tts1")
         }
         binding.btnFav.setOnClickListener {
-            if (param1?.isFav == 1) {
-                param1?.isFav = 0
-            } else {
-                param1?.isFav = 1
-            }
+            // A filler page has no quote to save; updateQoute(null) crashed the app.
+            val quote = param1 ?: return@setOnClickListener
+            quote.isFav = if (quote.isFav == 1) 0 else 1
             CoroutineScope(Dispatchers.IO).launch {
-                vMdl.updateQoute(param1!!)
+                vMdl.updateQoute(quote)
             }
             updateUi()
         }

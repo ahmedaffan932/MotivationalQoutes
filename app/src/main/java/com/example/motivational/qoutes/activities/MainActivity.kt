@@ -45,6 +45,7 @@ import com.example.motivational.qoutes.interfaces.InterfaceCatClick
 import com.example.motivational.qoutes.interfaces.InterfaceUserInterfere
 import com.example.motivational.qoutes.utils.NotificationScheduler
 import com.example.motivational.qoutes.utils.SystemBars
+import com.example.motivational.qoutes.utils.TapGuard
 import com.example.motivational.qoutes.utils.UtilLists
 import com.example.motivational.qoutes.utils.Misc
 import com.google.android.material.tabs.TabLayoutMediator
@@ -61,6 +62,9 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
     private lateinit var vMdl: QuotViewModel
     private var arrListTrendingKerosil = ArrayList<QuotModel>()
     private var kerosilSpinnerHandler: Handler? = null
+
+    /** One category opens per tap; reset when this screen is back in front. */
+    private val categoryTap = TapGuard()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -271,6 +275,7 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
 
     override fun onResume() {
         super.onResume()
+        categoryTap.reset()
         // The consent answer can arrive after this screen opened.
         updatePrivacyChoices()
     }
@@ -378,6 +383,9 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         binding.recyclerPopularCats.adapter =
             AdapterCategories(this, arrCategories, object : InterfaceCatClick {
                 override fun onClick(catName: String) {
+                    // A second tap while the interstitial or the quote screen is opening is
+                    // ignored: it would open a quote screen over the ad, then a second one.
+                    if (!categoryTap.tryEnter()) return
                     // Opening a category is the natural break for the dashboard interstitial:
                     // every 3rd one at most, 60 s apart, 6 per session (AdPacing).
                     Ads.showInterstitialAtBreak(

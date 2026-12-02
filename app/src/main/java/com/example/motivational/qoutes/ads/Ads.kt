@@ -29,8 +29,6 @@ object Ads {
     /** The safe native layout: small, with the "Ad" badge. */
     private const val SAFE_NATIVE = "am_small_lctr"
 
-    /** Every n-th quote may be a filler slot; fewer than this many quotes apart is never allowed. */
-    private const val MIN_IN_BETWEEN_POSITION = 5
     private const val MAX_IN_BETWEEN_POSITION = 100
     private const val MIN_IN_BETWEEN_START = 2
 
@@ -40,12 +38,13 @@ object Ads {
     /** A Remote Config native value: only the small layout, or "" (off). */
     fun clampNative(value: String): String = if (value.trim().contains("am")) SAFE_NATIVE else ""
 
-    /** 0 (off), or at least [MIN_IN_BETWEEN_POSITION]. Bad values mean off. */
-    fun clampInBetweenPosition(value: String): Int {
-        val n = value.trim().toIntOrNull() ?: return 0
-        if (n <= 1) return 0
-        return n.coerceIn(MIN_IN_BETWEEN_POSITION, MAX_IN_BETWEEN_POSITION)
-    }
+    /**
+     * Always 0 (off), whatever Remote Config sends. This version draws no native between quotes,
+     * so an in-between slot would only be a blank filler page in the quote pager, and Favourite
+     * on one crashed the app. A version that draws that native again needs a new clamp here.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    fun clampInBetweenPosition(value: String): Int = 0
 
     /** At least [MIN_IN_BETWEEN_START]. */
     fun clampInBetweenStart(value: String): Int {

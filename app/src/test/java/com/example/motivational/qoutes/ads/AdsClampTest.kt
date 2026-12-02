@@ -23,17 +23,12 @@ class AdsClampTest {
         assertEquals("", Ads.clampNative("none"))
     }
 
+    /** No native is drawn between quotes, so Remote Config can never insert blank filler pages. */
     @Test
-    fun inBetweenPositionIsOffOrAtLeastFive() {
-        assertEquals(0, Ads.clampInBetweenPosition(""))
-        assertEquals(0, Ads.clampInBetweenPosition("abc"))
-        assertEquals(0, Ads.clampInBetweenPosition("0"))
-        assertEquals(0, Ads.clampInBetweenPosition("1"))
-        assertEquals(0, Ads.clampInBetweenPosition("-4"))
-        assertEquals(5, Ads.clampInBetweenPosition("2"))
-        assertEquals(5, Ads.clampInBetweenPosition("5"))
-        assertEquals(8, Ads.clampInBetweenPosition(" 8 "))
-        assertEquals(100, Ads.clampInBetweenPosition("100000"))
+    fun inBetweenPositionIsAlwaysOff() {
+        for (value in listOf("", "abc", "0", "1", "-4", "2", "5", " 8 ", "100", "100000")) {
+            assertEquals("Remote Config value '$value'", 0, Ads.clampInBetweenPosition(value))
+        }
     }
 
     @Test

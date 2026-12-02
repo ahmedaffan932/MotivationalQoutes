@@ -226,6 +226,8 @@ class SplashActivity : AppCompatActivity() {
                     Ads.quoteStudioCollapsingBannerAm =
                         Ads.clampSwitch(remoteConfig.getString("quoteStudioCollapsingBannerAm"))
                 }
+                // Always 0 in this version: no native is drawn between quotes, so Remote Config
+                // can no longer insert blank filler pages into the quote pager.
                 Ads.inBetweenQuotesNativeAdPosition = Ads.clampInBetweenPosition(
                     remoteConfig.getString("inBetweenQuotesNativeAdPosition")
                 )
