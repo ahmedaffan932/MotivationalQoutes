@@ -17,6 +17,7 @@ import com.example.motivational.qoutes.interfaces.InterfaceMisClick
 import com.example.motivational.qoutes.utils.CustomDialog
 import com.example.motivational.qoutes.utils.UtilLists
 import com.example.motivational.qoutes.utils.Misc
+import com.example.motivational.qoutes.utils.SystemBars
 import com.example.motivational.qoutes.utils.UtilSharedPerefs
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineScope
@@ -36,6 +37,9 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
         super.onCreate(savedInstanceState)
         binding = ActivityFullViewBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Android 15+ draws under the system bars: keep the back arrow below the status bar, and
+        // the quote's buttons and the share sheet above the navigation bar.
+        SystemBars.padTopAndBottom(binding.root)
 
         vMdl = QuotViewModel(application)
         cat = intent.getStringExtra("cat") ?: ""

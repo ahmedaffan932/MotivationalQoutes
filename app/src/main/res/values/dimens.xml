@@ -6,8 +6,11 @@
     <dimen name="padding">8dp</dimen>
     <dimen name="extra_padding">32dp</dimen>
     <dimen name="fab_padding">16dp</dimen>
-    <!-- The height reserved for a native ad before it loads, so it never moves anything. -->
-    <dimen name="native_ad_slot_height">@dimen/_130sdp</dimen>
+    <!-- The height reserved for a native ad before it loads, so it never moves anything.
+         The MediaView inside gets the slot less 12sdp (padding and the button's margin), and
+         must stay at least 120dp tall. Here (narrower than 330dp, where 1sdp = 1dp) 130sdp would
+         leave it 118dp, so the slot is 136dp; values-sw330dp uses 130sdp (143dp and up). -->
+    <dimen name="native_ad_slot_height">136dp</dimen>
     <!-- The clear space between a native ad and any button of the app. -->
     <dimen name="native_ad_clearance">24dp</dimen>
 </resources>

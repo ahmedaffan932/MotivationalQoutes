@@ -82,6 +82,10 @@ class FullScreenQuoteFragment : Fragment() {
         binding = FragmentFullScreenQuoteBinding.inflate(inflater, container, false)
         textToSpeechEngine.speak("", TextToSpeech.QUEUE_FLUSH, null, "tts1")
         BottomSheetBehavior.from(binding.bottomSheetQualities.frameLayout).apply {
+            // The closed sheet takes no space. Without this, Android 15+ (which draws the app
+            // under the navigation bar) raises the peek to the gesture area plus 48dp, and the
+            // sheet then covers the Share/Fav/Speak/Copy row and takes its taps.
+            isGestureInsetBottomIgnored = true
             peekHeight = 0
             this.state = BottomSheetBehavior.STATE_COLLAPSED
         }

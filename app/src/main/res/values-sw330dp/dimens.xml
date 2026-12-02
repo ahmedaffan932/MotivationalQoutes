@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 130sdp is 143dp and up from 330dp wide, so the MediaView inside stays above 120dp
+         (see values/dimens.xml). -->
+    <dimen name="native_ad_slot_height">@dimen/_130sdp</dimen>
+</resources>
