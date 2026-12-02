@@ -23,12 +23,14 @@ class NotificationReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context?, p1: Intent?) {
         Log.d("logKey", "Broad Received")
-        createNotificationChannel(context!!)
+        if (context == null) return
+        createNotificationChannel(context)
 
         mContext = context
 
 //        val objQuote = Gson().fromJson(p1?.getStringExtra("quote"), QuotModel::class.java)
         val objQuote = QuotViewModel(mContext.applicationContext as Application).getRandomObject()
+            ?: return // no quotes in the database yet: nothing to show
 
         Log.d("logKeyQuoteReceiver", objQuote.Quote)
         val intent = Intent(context, SplashActivity::class.java)
@@ -56,6 +58,8 @@ class NotificationReceiver : BroadcastReceiver() {
     ) {
 
         Log.e("CUSTOM", "NOTIFICATION CALLED")
+        val title = QuoteNotificationText.title(category, mContext.getString(R.string.app_name))
+        val channelId = QuoteNotificationText.channelId(category)
         val pendingIntent =
             PendingIntent.getActivity(
                 mContext,
@@ -84,17 +88,17 @@ class NotificationReceiver : BroadcastReceiver() {
 
         remoteViews.setTextViewText(
             R.id.tv_title,
-            category.substring(0, 1).uppercase() + category.substring(1)
+            title
         )
         remoteViews.setTextViewText(R.id.tv_short_desc, quote)
 
         remoteViewSmall.setTextViewText(
             R.id.tv_title,
-            category.substring(0, 1).uppercase() + category.substring(1)
+            title
         )
         remoteViewSmall.setTextViewText(R.id.tv_short_desc, quote)
 
-        val builder = NotificationCompat.Builder(mContext, category)
+        val builder = NotificationCompat.Builder(mContext, channelId)
             .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pendingIntent)
@@ -107,7 +111,7 @@ class NotificationReceiver : BroadcastReceiver() {
             mContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val channel = NotificationChannel(
-            category,
+            channelId,
             "Channel human readable title",
             NotificationManager.IMPORTANCE_DEFAULT
         )

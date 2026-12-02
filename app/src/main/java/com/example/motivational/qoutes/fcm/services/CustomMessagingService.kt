@@ -15,6 +15,7 @@ import com.example.motivational.qoutes.BuildConfig
 import com.example.motivational.qoutes.R
 import com.example.motivational.qoutes.activities.SplashActivity
 import com.example.motivational.qoutes.database.QuotViewModel
+import com.example.motivational.qoutes.utils.QuoteNotificationText
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.google.gson.Gson
@@ -79,6 +80,7 @@ open class CustomMessagingService : FirebaseMessagingService() {
 //        }
 
         val objQuote = QuotViewModel(application).getRandomObject()
+            ?: return // no quotes in the database yet: nothing to show
 
         Log.d("logKeyQuoteReceiver", objQuote.Quote)
         val intent = Intent(this, SplashActivity::class.java)
@@ -93,6 +95,8 @@ open class CustomMessagingService : FirebaseMessagingService() {
     ) {
 
         Log.e("CUSTOM", "NOTIFICATION CALLED")
+        val title = QuoteNotificationText.title(category, getString(R.string.app_name))
+        val channelId = QuoteNotificationText.channelId(category)
         val pendingIntent =
             PendingIntent.getActivity(
                 this,
@@ -109,17 +113,17 @@ open class CustomMessagingService : FirebaseMessagingService() {
 
         remoteViews.setTextViewText(
             R.id.tv_title,
-            category.substring(0, 1).uppercase() + category.substring(1)
+            title
         )
         remoteViews.setTextViewText(R.id.tv_short_desc, quote)
 
         remoteViewSmall.setTextViewText(
             R.id.tv_title,
-            category.substring(0, 1).uppercase() + category.substring(1)
+            title
         )
         remoteViewSmall.setTextViewText(R.id.tv_short_desc, quote)
 
-        val builder = NotificationCompat.Builder(this, category)
+        val builder = NotificationCompat.Builder(this, channelId)
             .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentIntent(pendingIntent)
@@ -132,7 +136,7 @@ open class CustomMessagingService : FirebaseMessagingService() {
             this.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val channel = NotificationChannel(
-            category,
+            channelId,
             "Channel human readable title",
             NotificationManager.IMPORTANCE_DEFAULT
         )
