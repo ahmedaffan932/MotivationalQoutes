@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/clr_dark_grey"
+    tools:context=".reader.ReaderFragment">
+
+    <ImageView
+        android:id="@+id/background"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        tools:src="@drawable/rp8" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/scrim_light" />
+
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/pager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical" />
+
+    <LinearLayout
+        android:id="@+id/empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/emptyLottie"
+            android:layout_width="160dp"
+            android:layout_height="120dp"
+            app:lottie_fileName="no_favorite.json"
+            app:lottie_loop="true" />
+
+        <TextView
+            android:id="@+id/emptyText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:textColor="@color/clr_txt1"
+            android:textSize="16sp"
+            tools:text="@string/no_favourites" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_fade_top"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <!-- Back, or the menu on the home screen. -->
+        <ImageView
+            android:id="@+id/btnLead"
+            style="@style/ActionIcon"
+            android:contentDescription="@string/back"
+            android:src="@drawable/ic_back" />
+
+        <TextView
+            android:id="@+id/heading"
+            style="@style/ScreenTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="16dp"
+            android:layout_weight="1"
+            tools:text="Motivation" />
+
+        <TextView
+            android:id="@+id/streakChip"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/bg_chip_inset"
+            android:drawablePadding="4dp"
+            android:gravity="center"
+            android:paddingHorizontal="14dp"
+            android:textColor="@color/clr_txt1"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_flame"
+            app:drawableTint="@color/clr_dark_orange"
+            tools:text="5"
+            tools:visibility="visible" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/actions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_fade_bottom"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:paddingTop="24dp"
+        android:paddingBottom="16dp">
+
+        <ImageView
+            android:id="@+id/btnFav"
+            style="@style/ActionIcon"
+            android:contentDescription="@string/add_favourite"
+            android:src="@drawable/ic_heart_outline" />
+
+        <ImageView
+            android:id="@+id/btnCollect"
+            style="@style/ActionIcon"
+            android:contentDescription="@string/add_to_collection"
+            android:src="@drawable/ic_collection_add" />
+
+        <TextView
+            android:id="@+id/btnShare"
+            android:layout_width="wrap_content"
+            android:layout_height="52dp"
+            android:layout_marginHorizontal="@dimen/share_button_margin"
+            android:background="@drawable/bg_share_button"
+            android:drawablePadding="10dp"
+            android:fontFamily="@font/raleway"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/share_button_padding"
+            android:text="@string/share"
+            android:textColor="@color/black"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:drawableStartCompat="@drawable/ic_share_menu"
+            app:drawableTint="@color/black" />
+
+        <ImageView
+            android:id="@+id/btnListen"
+            style="@style/ActionIcon"
+            android:contentDescription="@string/listen"
+            android:src="@drawable/ic_vol" />
+
+        <ImageView
+            android:id="@+id/btnCopy"
+            style="@style/ActionIcon"
+            android:contentDescription="@string/copy"
+            android:src="@drawable/ic_copy" />
+    </LinearLayout>
+</FrameLayout>

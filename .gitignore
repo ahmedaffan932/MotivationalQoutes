@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# 10,000 pages that tools/site/build_site.py makes
+/hosting/public/q
+/hosting/.firebase

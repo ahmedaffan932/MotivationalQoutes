@@ -1,369 +1,241 @@
 package com.example.motivational.qoutes.activities
 
-import android.Manifest
 import android.app.Dialog
 import android.content.ActivityNotFoundException
-import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
-import android.os.Handler
-import android.text.Editable
-import android.text.TextWatcher
-import android.util.Log
-import android.view.KeyEvent
 import android.view.View
 import android.view.Window
-import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
-import android.widget.TextView.OnEditorActionListener
 import android.widget.Toast
+import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
-import androidx.recyclerview.widget.GridLayoutManager
-import androidx.viewpager2.adapter.FragmentStateAdapter
+import androidx.fragment.app.commitNow
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
 import com.example.motivational.qoutes.R
-import com.example.motivational.qoutes.adapters.AdapterCategories
-import com.example.motivational.qoutes.ads.AdmobNativeAds
-import com.example.motivational.qoutes.ads.Ads
-import com.example.motivational.qoutes.database.Category
-import com.example.motivational.qoutes.database.QuotModel
-import com.example.motivational.qoutes.database.QuotViewModel
+import com.example.motivational.qoutes.data.QuoteRepository
 import com.example.motivational.qoutes.databinding.ActivityMainBinding
 import com.example.motivational.qoutes.databinding.DialogExitBinding
-import com.example.motivational.qoutes.databinding.DialogRateBinding
-import com.example.motivational.qoutes.fragments.TrendingFragment
-import com.example.motivational.qoutes.interfaces.InterfaceCatClick
-import com.example.motivational.qoutes.interfaces.InterfaceUserInterfere
-import com.example.motivational.qoutes.utils.NotificationScheduler
-import com.example.motivational.qoutes.utils.UtilLists
-import com.example.motivational.qoutes.utils.Misc
-import com.google.android.material.tabs.TabLayoutMediator
+import com.example.motivational.qoutes.home.SavedFragment
+import com.example.motivational.qoutes.home.StreakSheet
+import com.example.motivational.qoutes.home.TopicsFragment
+import com.example.motivational.qoutes.reader.FeedRequest
+import com.example.motivational.qoutes.reader.ReaderFragment
+import com.example.motivational.qoutes.reminders.ReminderScheduler
+import com.example.motivational.qoutes.reminders.ReminderSheet
+import com.example.motivational.qoutes.share.ShareInstall
+import com.example.motivational.qoutes.share.ShareLinks
+import com.example.motivational.qoutes.start.StartActivity
+import com.example.motivational.qoutes.studio.StudioActivity
+import com.example.motivational.qoutes.ui.drawBehindBars
+import com.example.motivational.qoutes.ui.padForBars
+import com.example.motivational.qoutes.utils.Events
+import com.example.motivational.qoutes.utils.Prefs
+import com.example.motivational.qoutes.utils.ReviewPrompt
+import com.example.motivational.qoutes.widget.QuoteWidgets
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEvent
+import java.time.DayOfWeek
+import java.time.LocalDate
 
-
+/** Home: the feed, the topics and what was saved. */
 @AndroidEntryPoint
-class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
+class MainActivity : AppCompatActivity(), ReaderFragment.Host {
     private lateinit var binding: ActivityMainBinding
-    private lateinit var vMdl: QuotViewModel
-    private var arrListTrendingKerosil = ArrayList<QuotModel>()
-    private var kerosilSpinnerHandler: Handler? = null
+    private val prefs by lazy { Prefs.get(this) }
+    private var offer: Job? = null
+
+    private enum class Tab(val id: Int, val create: () -> Fragment) {
+        FEED(R.id.tabFeed, ReaderFragment::home),
+        TOPICS(R.id.tabTopics, ::TopicsFragment),
+        SAVED(R.id.tabSaved, ::SavedFragment),
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        drawBehindBars()
         super.onCreate(savedInstanceState)
+        val firstVisit = savedInstanceState == null
+        if (firstVisit) logOpen() // before the feed, which asks whether this is a new install
+
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // NavigationView consumes the insets itself, so a child of it would never be told about them.
+        binding.navView.padForBars(top = true, bottom = true)
 
-        setCategoriesRecyclerView()
-
-
-        AdmobNativeAds.showNativeAd(this, Ads.dashboardNativeAm, binding.adFrameLayout)
-
-
-        KeyboardVisibilityEvent.setEventListener(
-            this
-        ) { isOpen ->
-            if (isOpen) {
-                binding.clViewPager.visibility = View.GONE
-            } else {
-                binding.clViewPager.visibility = View.VISIBLE
-            }
+        binding.tabs.setOnItemSelectedListener { item ->
+            show(Tab.entries.first { it.id == item.itemId })
+            true
         }
+        if (firstVisit) show(Tab.FEED)
+        setUpDrawer()
+        setUpBack()
+        if (firstVisit) ReminderScheduler.sync(this)
+    }
 
-        binding.etSearch.setOnEditorActionListener(
-            OnEditorActionListener { v, actionId, event ->
-                if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE || (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_ENTER)
-                ) {
-                    // Check if no view has focus:
-                    val view = this.currentFocus
-                    if (view != null) {
-                        val imm: InputMethodManager =
-                            getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-                        imm.hideSoftInputFromWindow(view.windowToken, 0)
+    override fun onStart() {
+        super.onStart()
+        lifecycleScope.launch { QuoteWidgets.refresh(this@MainActivity) }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        offer = lifecycleScope.launch { offerOneThing() }
+    }
+
+    override fun onPause() {
+        offer?.cancel()
+        super.onPause()
+    }
+
+    override fun openMenu() = binding.drawerLayout.openDrawer(GravityCompat.START)
+
+    override fun openStreak() = showSheet(StreakSheet.of(recap = false), StreakSheet.TAG)
+
+    private fun show(tab: Tab) {
+        supportFragmentManager.commitNow {
+            setReorderingAllowed(true)
+            for (other in Tab.entries) {
+                val fragment = supportFragmentManager.findFragmentByTag(other.name)
+                when {
+                    other == tab && fragment == null -> add(R.id.tabContent, tab.create(), tab.name)
+                    other == tab && fragment != null -> {
+                        show(fragment)
+                        setMaxLifecycle(fragment, Lifecycle.State.RESUMED)
                     }
-                    return@OnEditorActionListener true
+                    fragment != null -> {
+                        hide(fragment)
+                        setMaxLifecycle(fragment, Lifecycle.State.STARTED)
+                    }
                 }
-                false
-            })
-        NotificationScheduler().scheduleNotification(application)
-
-        binding.etSearch.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) {}
-            override fun beforeTextChanged(
-                s: CharSequence?, start: Int,
-                count: Int, after: Int
-            ) {
-            }
-
-            override fun onTextChanged(
-                s: CharSequence?, start: Int,
-                before: Int, count: Int
-            ) {
-                setCategoriesRecyclerView(binding.etSearch.text.toString())
-            }
-        })
-
-
-        if (ContextCompat.checkSelfPermission(
-                this@MainActivity,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        }
-
-        vMdl = QuotViewModel(application)
-
-        //initialize kerosil list
-        arrListTrendingKerosil.clear()
-        CoroutineScope(Dispatchers.IO).launch {
-            val trndLst = vMdl.readByCat("")
-            if (trndLst.size > 0) {
-                binding.quotesViewPager.visibility = View.VISIBLE
-                for (i in 0 until 6) {
-                    arrListTrendingKerosil.add(trndLst[i])
-                }
-            } else {
-                binding.quotesViewPager.visibility = View.GONE
-            }
-
-            runOnUiThread {
-                binding.quotesViewPager.adapter = QuotesPagerAdapter(this@MainActivity)
-                TabLayoutMediator(
-                    binding.tabLayoutOnBoardingScreen,
-                    binding.quotesViewPager
-                ) { tab, position ->
-                }.attach()
             }
         }
+    }
 
-        binding.btnMenu.setOnClickListener {
-            if (binding.drawerLayout.isDrawerVisible(
-                    GravityCompat.START
-                )
-            ) binding.drawerLayout.closeDrawer(GravityCompat.START) else binding.drawerLayout.openDrawer(
-                GravityCompat.START
-            )
-        }
-
-        binding.btnPro.setOnClickListener {
-//            startActivity(Intent(this, InAppActivity::class.java))
-        }
-
-        binding.btnShare.setOnClickListener {
-            binding.drawerLayout.closeDrawers()
-            try {
-                val shareIntent = Intent(Intent.ACTION_SEND)
-                shareIntent.action = Intent.ACTION_SEND
-                shareIntent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                shareIntent.putExtra(
-                    Intent.EXTRA_TEXT,
-                    "Download " + getString(R.string.app_name) + " now: https://play.google.com/store/apps/details?id=" + packageName
-                )
-                shareIntent.type = "text/plain"
-                startActivity(shareIntent)
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-
-        binding.btnPrivacy.setOnClickListener {
-            binding.drawerLayout.closeDrawers()
-            val browserIntent = Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse("https://sites.google.com/view/daily-positive-quotes/home")
-            )
-            startActivity(browserIntent)
-        }
-
-        binding.btnMoreApps.setOnClickListener {
-            binding.drawerLayout.closeDrawers()
-            try {
+    /** At most one interruption each time the home screen comes up, the most useful one first. */
+    private suspend fun offerOneThing() {
+        if (!prefs.referrerHandled) {
+            // Someone installed from a shared card: show them the quote they were sent.
+            val quoteId = ShareInstall.sharedQuoteId(this)
+            if (quoteId != null) {
                 startActivity(
-                    Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("https://play.google.com/store/apps/developer?id=Elite+Translator")
+                    FullViewActivity.intent(
+                        this, FeedRequest(FeedRequest.Kind.SINGLE, quoteId = quoteId), FullViewActivity.SOURCE_INSTALL
                     )
                 )
-            } catch (e: Exception) {
-                Toast.makeText(this, "Link is Down", Toast.LENGTH_SHORT).show()
+                return
             }
         }
-
-        binding.btnRateUs.setOnClickListener {
-            binding.drawerLayout.closeDrawers()
-            val alert = Dialog(this)
-            val customLayoutBinding =
-                DialogRateBinding.bind(layoutInflater.inflate(R.layout.dialog_rate, null))
-            alert.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            alert.requestWindowFeature(Window.FEATURE_NO_TITLE)
-            alert.setCancelable(true)
-            alert.setCanceledOnTouchOutside(true)
-            alert.setContentView(customLayoutBinding.root)
-            alert.show()
-            customLayoutBinding.btnNotNow.setOnClickListener {
-                alert.dismiss()
-            }
-            customLayoutBinding.btnThumbDown.setOnClickListener {
-                alert.dismiss()
-                Misc.showSnackBar(binding.root, "Thank you for your rating!")
-            }
-            customLayoutBinding.btnThumbUp.setOnClickListener {
-                alert.dismiss()
-                goToStore()
-            }
+        if (prefs.startPending) {
+            startActivity(StartActivity.firstSteps(this))
+            return
         }
+        delay(OFFER_DELAY_MS)
+        if (supportFragmentManager.fragments.any { it is DialogFragment }) return
 
-        binding.btnCloseMenu.setOnClickListener {
-            binding.drawerLayout.closeDrawers()
-        }
-
-        binding.btnFav.setOnClickListener {
-            binding.drawerLayout.closeDrawers()
-            startActivity(
-                Intent(this@MainActivity, FullViewActivity::class.java).putExtra(
-                    "cat",
-                    "MFAV"
-                ).putExtra("pos", 0)
+        val today = LocalDate.now()
+        val week = QuoteRepository.get(this).week(today)
+        if (today.dayOfWeek == DayOfWeek.SUNDAY && prefs.recapOffered != today.toEpochDay() && week.worthSharing) {
+            prefs.recapOffered = today.toEpochDay()
+            Events.log(this, Events.RECAP_OPEN, "days" to week.daysRead, "read" to week.read)
+            showSheet(StreakSheet.of(recap = true), StreakSheet.TAG)
+        } else if (!prefs.remindersOn && !prefs.reminderPromptShown && prefs.quotesOpened >= QUOTES_BEFORE_OFFER) {
+            prefs.reminderPromptShown = true
+            showSheet(ReminderSheet(), "reminder")
+        } else if (ReviewPrompt.isDue(
+                prefs.cardsShared, week.streak.current, prefs.reviewAskedAt, System.currentTimeMillis()
             )
-            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
-        }
-
-        binding.recyclerPopularCats.layoutManager = GridLayoutManager(this, 2)
-
-
-        //kerosil spinner
-        kerosilSpinnerHandler = Handler(mainLooper)
-        kerosilSpinnerHandler?.postDelayed(
-            object : Runnable {
-                override fun run() {
-                    // Call your function here
-                    kerosilSpinner()
-                    // Schedule the next execution after 2 seconds
-                    kerosilSpinnerHandler?.postDelayed(this, 6000)
-                }
-            }, 6000
-        )
-
-    }
-
-    private fun kerosilSpinner() {
-        if (binding.quotesViewPager.currentItem >= 5) {
-            binding.quotesViewPager.currentItem = 0
-        } else {
-            binding.quotesViewPager.currentItem += 1
+        ) {
+            ReviewPrompt.ask(this)
         }
     }
 
-    private inner class QuotesPagerAdapter(fa: FragmentActivity) : FragmentStateAdapter(fa) {
-        override fun getItemCount(): Int {
-            return arrListTrendingKerosil.size
-        }
-
-        override fun createFragment(position: Int): Fragment {
-            return TrendingFragment.newInstance(arrListTrendingKerosil[position])
-        }
+    private fun showSheet(sheet: DialogFragment, tag: String) {
+        if (supportFragmentManager.findFragmentByTag(tag) == null) sheet.show(supportFragmentManager, tag)
     }
 
-    private fun goToStore() {
-        val uri =
-            Uri.parse("market://details?id=" + applicationContext.packageName)
-        val goToMarket = Intent(Intent.ACTION_VIEW, uri)
-
-        goToMarket.addFlags(
-            Intent.FLAG_ACTIVITY_NO_HISTORY or
-                    Intent.FLAG_ACTIVITY_NEW_DOCUMENT or
-                    Intent.FLAG_ACTIVITY_MULTIPLE_TASK
-        )
-        try {
-            startActivity(goToMarket)
-        } catch (e: ActivityNotFoundException) {
+    private fun setUpDrawer() {
+        fun row(view: View, action: () -> Unit) = view.setOnClickListener {
+            binding.drawerLayout.closeDrawers()
+            action()
+        }
+        row(binding.btnStudio) { startActivity(StudioActivity.intent(this)) }
+        row(binding.btnReminder) { startActivity(Intent(this, SettingsActivity::class.java)) }
+        row(binding.btnTopics) { startActivity(StartActivity.topicsOnly(this)) }
+        row(binding.btnWidget) { QuoteWidgets.offer(this) }
+        row(binding.btnRateUs) { view("market://details?id=$packageName", ShareLinks.storePage()) }
+        row(binding.btnShare) {
+            val text = getString(R.string.share_app_text, getString(R.string.app_name), ShareLinks.storePage())
             startActivity(
-                Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("http://play.google.com/store/apps/details?id=" + applicationContext.packageName)
+                Intent.createChooser(
+                    Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text),
+                    getString(R.string.share_app)
                 )
             )
         }
+        row(binding.btnMoreApps) { view(MORE_APPS) }
+        row(binding.btnPrivacy) { view(ShareLinks.privacyPage()) }
     }
 
-    override fun onInterfere() {
-        Log.d("logkey", "Interference found")
-        resetHandler()
-    }
-
-
-    private fun resetHandler() {
-        kerosilSpinnerHandler?.removeCallbacksAndMessages(null)
-        kerosilSpinnerHandler?.postDelayed(
-            object : Runnable {
-                override fun run() {
-                    // Call your function here
-                    kerosilSpinner()
-                    // Schedule the next execution after 2 seconds
-                    kerosilSpinnerHandler?.postDelayed(this, 6000)
-                }
-            }, 6000
-        )
-    }
-
-
-    override fun onBackPressed() {
-        if (binding.drawerLayout.isDrawerOpen(binding.navView)) {
-            binding.drawerLayout.closeDrawers()
-        } else {
-            val alert = Dialog(this)
-            val customLayoutBinding =
-                DialogExitBinding.bind(layoutInflater.inflate(R.layout.dialog_exit, null))
-            alert.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            alert.requestWindowFeature(Window.FEATURE_NO_TITLE)
-            alert.setCancelable(true)
-            alert.setCanceledOnTouchOutside(true)
-            alert.setContentView(customLayoutBinding.root)
-            alert.show()
-            customLayoutBinding.btnNotNow.setOnClickListener {
-                alert.dismiss()
-            }
-            customLayoutBinding.btnNo.setOnClickListener {
-                alert.dismiss()
-            }
-            customLayoutBinding.btnYes.setOnClickListener {
-                alert.dismiss()
-                finishAffinity()
+    private fun setUpBack() {
+        onBackPressedDispatcher.addCallback(this) {
+            if (binding.drawerLayout.isDrawerOpen(GravityCompat.START)) {
+                binding.drawerLayout.closeDrawers()
+            } else if (binding.tabs.selectedItemId != Tab.FEED.id) {
+                binding.tabs.selectedItemId = Tab.FEED.id
+            } else {
+                confirmExit()
             }
         }
     }
 
-    private fun setCategoriesRecyclerView(search: String = "") {
-        val arrCategories = ArrayList<Category>()
-        for (i in 0 until UtilLists.cats.size) {
-            if (UtilLists.cats[i].contains(search)) {
-                arrCategories.add(Category(UtilLists.cats[i], UtilLists.catWallpapers[i]))
-            }
+    private fun confirmExit() {
+        val dialog = Dialog(this)
+        val view = DialogExitBinding.inflate(layoutInflater)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.setContentView(view.root)
+        view.btnNotNow.setOnClickListener { dialog.dismiss() }
+        view.btnNo.setOnClickListener { dialog.dismiss() }
+        view.btnYes.setOnClickListener {
+            dialog.dismiss()
+            finishAffinity()
         }
-
-        binding.recyclerPopularCats.adapter =
-            AdapterCategories(this, arrCategories, object : InterfaceCatClick {
-                override fun onClick(catName: String) {
-                    startActivity(
-                        Intent(
-                            this@MainActivity,
-                            FullViewActivity::class.java
-                        ).putExtra("cat", catName).putExtra("pos", 0)
-                    )
-                }
-            })
-
+        dialog.show()
     }
 
+    private fun logOpen() {
+        val info = packageManager.getPackageInfo(packageName, 0)
+        val updated = info.lastUpdateTime != info.firstInstallTime
+        val first = !prefs.firstOpenDone && !updated
+        Events.log(this, if (first) Events.FIRST_TIME_USER else Events.RETURNING_USER)
+        if (first) prefs.startPending = true
+        prefs.firstOpenDone = true
+    }
+
+    private fun view(vararg urls: String) {
+        for (url in urls) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Try the next address.
+            }
+        }
+        Toast.makeText(this, R.string.no_app_for_this, Toast.LENGTH_SHORT).show()
+    }
+
+    private companion object {
+        /** Long enough to see the quote before anything slides over it. */
+        const val OFFER_DELAY_MS = 1500L
+        const val QUOTES_BEFORE_OFFER = 2
+        const val MORE_APPS = "https://play.google.com/store/apps/developer?id=NANO+SOLUTIONS"
+    }
 }

@@ -24,9 +24,14 @@
     <color name="grey_700">#616161</color>
     <color name="grey_800">#424242</color>
     <color name="grey_900">#212121</color>
-    <color name="gray_400">#BDBDBD</color>
     <color name="gray_700">#616161</color>
     <color name="secondary_color">#1F1C1F</color>
+
+    <color name="scrim_light">#4D000000</color>
+    <color name="scrim_heavy">#B3000000</color>
+    <color name="text_muted">#C9C9C9</color>
+    <color name="surface">#2E2C2C</color>
+    <color name="divider">#333434</color>
 
 
 </resources>

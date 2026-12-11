@@ -1,11 +1,238 @@
 <resources>
-    <string name="app_name">Daily Quotes</string>
-    <string name="shared_pref_name">Shared Perefrence Quotes</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="handClickString">Tap on screen to change the wallpaer</string>
-    <string name="slideString">Slide down or up for other quotes</string>
-    <string name="categories">Categories</string>
-    <string name="ad">Ad</string>
-    <string name="he_who_conquers_himself_is_the_mightiest_warrior_confucius">“He who conquers himself is the mightiest warrior.” — Confucius</string>
+    <string name="app_name">Motivation Quotes &amp; Status</string>
+    <!-- File name of the settings. Never change it, or everyone loses their settings. -->
+    <string name="shared_pref_name" translatable="false">Shared Perefrence Quotes</string>
+
+    <string name="handClickString">Tap the screen to change the background</string>
+    <string name="slideString">Swipe up or down for more quotes</string>
+    <string name="got_it">Got it</string>
+
+    <!-- Home -->
+    <string name="search_hint">Search quotes, authors, topics</string>
+    <string name="todays_quotes">Today</string>
+    <string name="categories">Topics</string>
+    <string name="open_menu">Open menu</string>
+    <string name="close_menu">Close menu</string>
+    <string name="my_favourites">My favourites</string>
+    <string name="daily_reminder">Daily quote</string>
+    <string name="rate_us">Rate us</string>
+    <string name="share_app">Share this app</string>
+    <string name="more_apps">More apps</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="share_app_text">I get my daily quote from %1$s: %2$s</string>
+    <string name="no_app_for_this">No app on this phone can open that.</string>
+
+    <string name="tab_feed">For you</string>
+    <string name="your_topics">Your topics</string>
+    <string name="add_widget">Add the widget</string>
+
+    <string name="week_theme">This week</string>
+    <string name="week_theme_heading">This week: %1$s</string>
+
+    <!-- Reading -->
+    <string name="back">Back</string>
+    <string name="share">Share</string>
+    <string name="save">Save</string>
+    <string name="saved">Saved</string>
+    <string name="add_favourite">Add to favourites</string>
+    <string name="remove_favourite">Remove from favourites</string>
+    <string name="saved_send_it">Saved. Send it to someone?</string>
+    <string name="removed_favourite">Removed from favourites</string>
+    <string name="undo">Undo</string>
+    <string name="listen">Listen</string>
+    <string name="copy">Copy</string>
+    <string name="quote_copied">Quote copied</string>
+    <string name="author_line">— %1$s</string>
+    <string name="no_favourites">Nothing saved yet. Tap the heart on a quote you like.</string>
+    <string name="no_quotes">There is nothing here yet.</string>
+    <string name="no_space">This phone has no free space left to open the quotes. Free about 30 MB and come back.</string>
+    <string name="listen_unavailable">This phone has no voice installed for reading aloud.</string>
+
+    <!-- Saved quotes and collections -->
+    <string name="all_saved">All saved quotes</string>
+    <string name="add_to_collection">Add to a collection</string>
+    <string name="new_collection">New collection</string>
+    <string name="collection_name">Name</string>
+    <string name="collection_create">Create</string>
+    <string name="rename">Rename</string>
+    <string name="delete">Delete</string>
+    <string name="cancel">Cancel</string>
+    <string name="done">Done</string>
+    <string name="more_options">More options</string>
+    <string name="remove_from_collection">Remove from this collection</string>
+    <string name="delete_collection_title">Delete “%1$s”?</string>
+    <string name="delete_collection_body">The quotes in it stay saved.</string>
+    <string name="empty_collection">Nothing here yet. Open a saved quote and add it to this collection.</string>
+    <string name="backup_note">Saved quotes, collections and your streak are kept in your phone\'s Google backup when it is turned on. It\'s free.</string>
+    <plurals name="quote_count">
+        <item quantity="one">%d quote</item>
+        <item quantity="other">%d quotes</item>
+    </plurals>
+
+    <!-- Studio -->
+    <string name="studio_title">Create your own</string>
+    <string name="studio_words">Write your words here</string>
+    <string name="studio_author">Name under it (optional)</string>
+    <string name="studio_note">What you write is never sent to us. It stays on this phone, and in its Google backup if that is on. Please credit other people when you quote them.</string>
+    <string name="studio_next">Choose a design</string>
+    <string name="studio_count">%1$d of %2$d</string>
+    <string name="own_quotes">My own quotes</string>
+    <string name="edit">Edit</string>
+    <string name="own_deleted">Deleted</string>
+    <string name="empty_own">Nothing yet. Tap + to write something of your own.</string>
+
+    <!-- Streak and recap -->
+    <plurals name="streak_days">
+        <item quantity="one">%d-day streak</item>
+        <item quantity="other">%d-day streak</item>
+    </plurals>
+    <plurals name="streak_best">
+        <item quantity="one">Longest: %d day</item>
+        <item quantity="other">Longest: %d days</item>
+    </plurals>
+    <string name="streak_none">Start your streak today</string>
+    <string name="streak_open">Read one quote today to keep it going.</string>
+    <string name="streak_kept">You read today. See you tomorrow.</string>
+    <string name="streak_chip">Streak: %1$s. Show details</string>
+    <string name="this_week">This week</string>
+    <string name="your_week">Your week in quotes</string>
+    <string name="stat_read">Read</string>
+    <string name="stat_saved">Saved</string>
+    <string name="stat_shared">Shared</string>
+    <string name="stat_days">Days</string>
+    <string name="stat_streak">Streak</string>
+    <string name="share_week">Share my week</string>
+    <string name="my_week">My week in quotes</string>
+    <string name="day_read">%1$s: read</string>
+    <string name="day_not_read">%1$s: not read</string>
+    <plurals name="week_caption">
+        <item quantity="one">My week in quotes: %1$d read over %2$s.</item>
+        <item quantity="other">My week in quotes: %1$d read over %2$s.</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- First steps -->
+    <string name="start_topics_title">What do you want more of?</string>
+    <string name="start_topics_body">Pick a few topics. Your feed starts with them, and you can change them any time.</string>
+    <string name="start_time_title">A quote at the right moment</string>
+    <string name="start_time_body">Get a hand-picked quote as a notification, with buttons to share or save it. Choose up to three times.</string>
+    <string name="start_widget_title">Keep one on your home screen</string>
+    <string name="start_widget_body">A new quote every day, without opening the app.</string>
+    <string name="start_continue">Continue</string>
+    <string name="start_skip">Skip</string>
+    <string name="start_step">Step %1$d of %2$d</string>
+    <string name="start_morning">Morning</string>
+    <string name="start_midday">Midday</string>
+    <string name="start_evening">Evening</string>
+    <string name="start_sample_quote">Great hopes make great men.</string>
+    <string name="start_sample_author">Thomas Fuller</string>
+
+    <!-- Widget -->
+    <string name="widget_name">Daily quote</string>
+    <string name="widget_description">A new quote every day. Tap it to read more, or share it straight from your home screen.</string>
+    <string name="widget_next">Another quote</string>
+    <string name="widget_how">Touch and hold your home screen, choose Widgets, then %1$s.</string>
+
+    <!-- Search -->
+    <string name="clear">Clear</string>
+    <string name="no_results">No quotes match “%1$s”.</string>
+
+    <!-- Reminders -->
+    <string name="reminder_title">A quote at the right moment</string>
+    <string name="reminder_body">Get a hand-picked quote every day, with buttons to share or save it. You choose when.</string>
+    <string name="reminder_switch">Send me a daily quote</string>
+    <string name="reminder_add_time">Add another time</string>
+    <string name="reminder_remove_time">Remove %1$s</string>
+    <string name="reminder_turn_on">Turn on</string>
+    <string name="not_now">Not now</string>
+    <string name="reminder_on_toast">You\'ll get your quote at %1$s</string>
+    <string name="reminder_blocked">Notifications are turned off for this app, so reminders can\'t appear.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="channel_daily">Daily quote</string>
+    <string name="channel_daily_description">The quote you asked for, at the times you chose</string>
+
+    <!-- Daily wallpaper -->
+    <string name="daily_wallpaper">Change my wallpaper every day</string>
+    <string name="daily_wallpaper_body">Today\'s quote as your wallpaper, with a new design every morning.</string>
+    <string name="daily_wallpaper_on">On: %1$s. Turning it off keeps the last one.</string>
+    <string name="daily_wallpaper_where">Daily wallpaper</string>
+    <string name="daily_wallpaper_warning">This replaces the wallpaper you have now, today and every morning. Your current one is not kept. Where should it go?</string>
+
+    <!-- Share -->
+    <string name="quote_gone">That quote is no longer available.</string>
+    <string name="share_title">Share this quote</string>
+    <string name="format_story">Story</string>
+    <string name="format_post">Post</string>
+    <string name="format_square">Square</string>
+    <string name="format_video">Video</string>
+    <string name="video_note">The words move in. 7 seconds.</string>
+    <string name="video_failed">This phone could not make the video.</string>
+    <string name="your_photo">Your photo</string>
+    <string name="share_save_image">Save</string>
+    <string name="share_copy_text">Copy text</string>
+    <string name="share_wallpaper">Wallpaper</string>
+    <string name="share_more">More</string>
+    <string name="share_chooser">Share quote</string>
+    <string name="image_saved">Saved to your gallery</string>
+    <string name="image_save_failed">The image could not be saved.</string>
+    <string name="share_failed">That app could not open the card.</string>
+    <string name="storage_needed">Allow storage access to save the image.</string>
+    <string name="wallpaper_home">Home screen</string>
+    <string name="wallpaper_lock">Lock screen</string>
+    <string name="wallpaper_both">Both</string>
+    <string name="wallpaper_set">Wallpaper updated</string>
+    <string name="wallpaper_failed">The wallpaper could not be changed.</string>
+    <string name="photo_failed">That photo could not be opened.</string>
+    <string name="target_instagram_story">Story</string>
+    <string name="target_facebook_story">FB Story</string>
+
+    <!-- Topics -->
+    <string name="topic_motivation">Motivation</string>
+    <string name="topic_success">Success</string>
+    <string name="topic_inspiration">Inspiration</string>
+    <string name="topic_life">Life</string>
+    <string name="topic_happiness">Happiness</string>
+    <string name="topic_love">Love</string>
+    <string name="topic_positive">Positive</string>
+    <string name="topic_hope">Hope</string>
+    <string name="topic_affirmations">Affirmations</string>
+    <string name="topic_discipline">Discipline</string>
+    <string name="topic_morning">Morning</string>
+    <string name="topic_healing">Healing</string>
+    <string name="topic_fitness">Fitness</string>
+    <string name="topic_study">Study</string>
+    <string name="topic_courage">Courage</string>
+    <string name="topic_strength">Strength</string>
+    <string name="topic_confidence">Confidence</string>
+    <string name="topic_dreams">Dreams</string>
+    <string name="topic_friendship">Friendship</string>
+    <string name="topic_family">Family</string>
+    <string name="topic_wisdom">Wisdom</string>
+    <string name="topic_purpose">Purpose</string>
+    <string name="topic_change">Change</string>
+    <string name="topic_gratitude">Gratitude</string>
+    <string name="topic_kindness">Kindness</string>
+    <string name="topic_peace">Peace</string>
+    <string name="topic_leadership">Leadership</string>
+    <string name="topic_relationship">Relationships</string>
+    <string name="topic_romance">Romance</string>
+    <string name="topic_truth">Truth</string>
+    <string name="topic_mind">Mind</string>
+    <string name="topic_soul">Soul</string>
+    <string name="topic_faith">Faith</string>
+    <string name="topic_god">God</string>
+    <string name="topic_philosophy">Philosophy</string>
+    <string name="topic_knowledge">Knowledge</string>
+    <string name="topic_education">Education</string>
+    <string name="topic_books">Books</string>
+    <string name="topic_poetry">Poetry</string>
+    <string name="topic_writing">Writing</string>
+    <string name="topic_arts">Arts</string>
+    <string name="topic_science">Science</string>
+    <string name="topic_humor">Humor</string>
+    <string name="topic_funny">Funny</string>
+    <string name="topic_death">Loss</string>
 </resources>

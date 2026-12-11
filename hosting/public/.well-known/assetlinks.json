@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.quotes.motivation.quotesforyou.quotesandstatus",
+      "sha256_cert_fingerprints": [
+        "A0:C2:A3:6F:1C:16:7B:71:74:9B:66:E1:0B:21:5F:C9:46:86:37:A0:1C:2D:19:D1:20:BA:3B:57:D0:6E:D2:B5"
+      ]
+    }
+  }
+]

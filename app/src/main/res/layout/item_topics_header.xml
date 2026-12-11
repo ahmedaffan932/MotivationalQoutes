@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:id="@+id/searchBox"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/bg_pill"
+        android:drawablePadding="10dp"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="16dp"
+        android:text="@string/search_hint"
+        android:textColor="@color/text_muted"
+        android:textSize="15sp"
+        app:drawableStartCompat="@drawable/ic_round_search_24" />
+
+    <FrameLayout
+        android:id="@+id/week"
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:layout_marginHorizontal="8dp"
+        android:layout_marginTop="14dp"
+        android:foreground="@drawable/bg_rounded_ripple">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/weekImage"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.8sdp" />
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:src="@color/scrim_light"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.8sdp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_margin="16dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:shadowColor="@color/black"
+                android:shadowRadius="4"
+                android:text="@string/week_theme"
+                android:textColor="@color/clr_txt1"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/weekTitle"
+                style="@style/ScreenTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:shadowColor="@color/black"
+                android:shadowRadius="5"
+                android:textSize="24sp" />
+        </LinearLayout>
+    </FrameLayout>
+</LinearLayout>

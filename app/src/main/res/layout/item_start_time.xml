@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="64dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/bg_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingEnd="4dp">
+
+    <CheckBox
+        android:id="@+id/on"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:buttonTint="@color/chip_tick"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:textColor="@color/clr_txt1"
+        android:textSize="17sp"
+        tools:text="Morning" />
+
+    <TextView
+        android:id="@+id/time"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_rounded_ripple"
+        android:gravity="center"
+        android:paddingHorizontal="16dp"
+        android:textColor="@color/clr_dark_orange"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        tools:text="8:00 AM" />
+</LinearLayout>
