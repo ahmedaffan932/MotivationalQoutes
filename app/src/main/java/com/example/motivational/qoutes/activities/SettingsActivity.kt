@@ -13,14 +13,19 @@ import android.widget.Toast
 import com.example.motivational.qoutes.R
 import com.example.motivational.qoutes.databinding.ActivitySettingsBinding
 import com.example.motivational.qoutes.databinding.DialogRateBinding
+import com.example.motivational.qoutes.utils.AppLinks
 import com.example.motivational.qoutes.utils.Misc
+import com.example.motivational.qoutes.utils.SystemBars
 
 class SettingsActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySettingsBinding
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SystemBars.edgeToEdge(this)
         binding= ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Keep the Back button and the title out from under the status bar.
+        SystemBars.padTopAndBottom(binding.root)
 
         binding.btnBack.setOnClickListener {
             onBackPressed()
@@ -43,24 +48,11 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.btnPrivacy.setOnClickListener {
-            val browserIntent = Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse("https://sites.google.com/view/daily-positive-quotes/home")
-            )
-            startActivity(browserIntent)
+            AppLinks.open(this, AppLinks.PRIVACY_POLICY)
         }
 
         binding.btnMoreApps.setOnClickListener {
-            try {
-                startActivity(
-                    Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("https://play.google.com/store/apps/developer?id=Elite+Translator")
-                    )
-                )
-            } catch (e: Exception) {
-                Toast.makeText(this, "Link is Down", Toast.LENGTH_SHORT).show()
-            }
+            AppLinks.open(this, AppLinks.MORE_APPS)
         }
 
         binding.btnRateUs.setOnClickListener {

@@ -44,6 +44,7 @@ class SplashActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SystemBars.edgeToEdge(this)
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -66,7 +67,7 @@ class SplashActivity : AppCompatActivity() {
             if (quotOfSp >= UtilLists.quoteSplash.size - 1) 0 else quotOfSp + 1
         )
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN
-        // The ad slot and Start stay above the navigation bar (Android 15+ draws under it).
+        // The ad slot and Start stay above the navigation bar (the screen is drawn under it).
         SystemBars.sizeToNavigationBar(binding.navigationBarSpace)
         supportActionBar?.hide()
         setupRemoteConfig()

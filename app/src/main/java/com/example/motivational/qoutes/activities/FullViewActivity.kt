@@ -35,9 +35,10 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SystemBars.edgeToEdge(this)
         binding = ActivityFullViewBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        // Android 15+ draws under the system bars: keep the back arrow below the status bar, and
+        // The screen is drawn under the system bars: keep the back arrow below the status bar, and
         // the quote's buttons and the share sheet above the navigation bar.
         SystemBars.padTopAndBottom(binding.root)
 

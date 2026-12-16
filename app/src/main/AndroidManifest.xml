@@ -23,9 +23,6 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MotivationalQoutes" >
         <activity
-            android:name=".activities.InAppActivity"
-            android:exported="false" />
-        <activity
             android:name=".activities.FullViewActivity"
             android:exported="false" />
         <activity

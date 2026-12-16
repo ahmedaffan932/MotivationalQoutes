@@ -7,5 +7,6 @@
     <string name="slideString">Slide down or up for other quotes</string>
     <string name="categories">Categories</string>
     <string name="ad">Ad</string>
+    <string name="no_app_for_link">No app on this phone can open this link</string>
     <string name="he_who_conquers_himself_is_the_mightiest_warrior_confucius">“He who conquers himself is the mightiest warrior.” — Confucius</string>
 </resources>

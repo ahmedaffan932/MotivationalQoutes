@@ -43,6 +43,7 @@ import com.example.motivational.qoutes.databinding.DialogRateBinding
 import com.example.motivational.qoutes.fragments.TrendingFragment
 import com.example.motivational.qoutes.interfaces.InterfaceCatClick
 import com.example.motivational.qoutes.interfaces.InterfaceUserInterfere
+import com.example.motivational.qoutes.utils.AppLinks
 import com.example.motivational.qoutes.utils.NotificationScheduler
 import com.example.motivational.qoutes.utils.SystemBars
 import com.example.motivational.qoutes.utils.TapGuard
@@ -68,9 +69,10 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SystemBars.edgeToEdge(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        // Android 15+ draws under the system bars: keep the menu (and its Privacy Choices row),
+        // The screen is drawn under the system bars: keep the menu (and its Privacy Choices row),
         // the favourites button and the native ad out from under them.
         SystemBars.padTopAndBottom(binding.mainView)
 
@@ -188,25 +190,12 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
 
         binding.btnPrivacy.setOnClickListener {
             binding.drawerLayout.closeDrawers()
-            val browserIntent = Intent(
-                Intent.ACTION_VIEW,
-                Uri.parse("https://sites.google.com/view/daily-positive-quotes/home")
-            )
-            startActivity(browserIntent)
+            AppLinks.open(this, AppLinks.PRIVACY_POLICY)
         }
 
         binding.btnMoreApps.setOnClickListener {
             binding.drawerLayout.closeDrawers()
-            try {
-                startActivity(
-                    Intent(
-                        Intent.ACTION_VIEW,
-                        Uri.parse("https://play.google.com/store/apps/developer?id=Elite+Translator")
-                    )
-                )
-            } catch (e: Exception) {
-                Toast.makeText(this, "Link is Down", Toast.LENGTH_SHORT).show()
-            }
+            AppLinks.open(this, AppLinks.MORE_APPS)
         }
 
         binding.btnRateUs.setOnClickListener {
