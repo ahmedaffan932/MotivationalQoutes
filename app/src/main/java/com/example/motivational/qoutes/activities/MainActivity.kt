@@ -74,7 +74,9 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         setContentView(binding.root)
         // The screen is drawn under the system bars: keep the menu (and its Privacy Choices row),
         // the favourites button and the native ad out from under them.
-        SystemBars.padTopAndBottom(binding.mainView)
+        // The search keyboard must not cover the last results either, and the menu's panel
+        // (inside NavigationView, which uses up the insets) needs the same room, Close included.
+        SystemBars.padToBars(binding.mainView, keyboard = true, alsoPad = listOf(binding.navPanel))
 
         setCategoriesRecyclerView()
 

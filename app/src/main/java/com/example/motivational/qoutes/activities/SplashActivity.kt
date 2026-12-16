@@ -66,9 +66,9 @@ class SplashActivity : AppCompatActivity() {
             this,
             if (quotOfSp >= UtilLists.quoteSplash.size - 1) 0 else quotOfSp + 1
         )
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_FULLSCREEN
+        SystemBars.hideStatusBar(window)
         // The ad slot and Start stay above the navigation bar (the screen is drawn under it).
-        SystemBars.sizeToNavigationBar(binding.navigationBarSpace)
+        SystemBars.sizeToNavigationBar(binding.navigationBarSpace, sides = binding.root)
         supportActionBar?.hide()
         setupRemoteConfig()
         unZipFolder()

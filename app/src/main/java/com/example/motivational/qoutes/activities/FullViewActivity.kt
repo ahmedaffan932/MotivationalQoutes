@@ -40,7 +40,7 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
         setContentView(binding.root)
         // The screen is drawn under the system bars: keep the back arrow below the status bar, and
         // the quote's buttons and the share sheet above the navigation bar.
-        SystemBars.padTopAndBottom(binding.root)
+        SystemBars.padToBars(binding.root)
 
         vMdl = QuotViewModel(application)
         cat = intent.getStringExtra("cat") ?: ""

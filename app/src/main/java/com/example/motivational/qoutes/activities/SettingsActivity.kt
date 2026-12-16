@@ -25,7 +25,7 @@ class SettingsActivity : AppCompatActivity() {
         binding= ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         // Keep the Back button and the title out from under the status bar.
-        SystemBars.padTopAndBottom(binding.root)
+        SystemBars.padToBars(binding.root)
 
         binding.btnBack.setOnClickListener {
             onBackPressed()

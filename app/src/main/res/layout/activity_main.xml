@@ -248,6 +248,7 @@
         android:background="#2E2C2C">
 
         <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/navPanel"
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
