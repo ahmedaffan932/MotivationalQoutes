@@ -20,6 +20,7 @@ import com.example.motivational.qoutes.ads.Ads
 import com.example.motivational.qoutes.ads.LoadAdCallBack
 import com.example.motivational.qoutes.database.QuotModel
 import com.example.motivational.qoutes.database.QuoteImport
+import com.example.motivational.qoutes.utils.Onboarding
 import com.example.motivational.qoutes.databinding.ActivitySplashBinding
 import com.example.motivational.qoutes.utils.CustomDialog
 import com.example.motivational.qoutes.utils.UtilLists
@@ -170,7 +171,12 @@ class SplashActivity : AppCompatActivity() {
 
         // No interstitial on Start: the app has just launched and the user has seen no content.
         binding.btnStart.setOnClickListener {
-            startActivity(Intent(this@SplashActivity, MainActivity::class.java))
+            val screen = if (Onboarding.shouldShow(this)) {
+                OnboardingActivity::class.java
+            } else {
+                MainActivity::class.java
+            }
+            startActivity(Intent(this, screen))
         }
     }
 

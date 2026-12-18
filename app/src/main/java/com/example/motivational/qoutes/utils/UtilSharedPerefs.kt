@@ -68,6 +68,22 @@ object UtilSharedPerefs {
         return sharedPreferencesVar(context).getBoolean("isFirstTime", true)
     }
 
+    fun getOnboardingDone(context: Context): Boolean {
+        return sharedPreferencesVar(context).getBoolean("onboardingDone", false)
+    }
+
+    fun setOnboardingDone(context: Context, done: Boolean) {
+        sharedPreferancesEditorVar(context).putBoolean("onboardingDone", done).apply()
+    }
+
+    fun getNotificationAsked(context: Context): Boolean {
+        return sharedPreferencesVar(context).getBoolean("notificationAsked", false)
+    }
+
+    fun setNotificationAsked(context: Context, asked: Boolean) {
+        sharedPreferancesEditorVar(context).putBoolean("notificationAsked", asked).apply()
+    }
+
     fun setIsFullQuote(context: Context, b: Boolean) {
         sharedPreferancesEditorVar(context).putBoolean("isFullQuote", b).apply()
     }

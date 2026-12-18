@@ -54,6 +54,7 @@ import com.example.motivational.qoutes.utils.Season
 import com.example.motivational.qoutes.utils.SystemBars
 import com.example.motivational.qoutes.utils.TapGuard
 import com.example.motivational.qoutes.utils.UtilLists
+import com.example.motivational.qoutes.utils.UtilSharedPerefs
 import com.example.motivational.qoutes.utils.Misc
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.firebase.analytics.ktx.analytics
@@ -142,7 +143,9 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         })
 
 
-        if (ContextCompat.checkSelfPermission(
+        // Someone who answered on the onboarding's last page is not asked again here.
+        if (!UtilSharedPerefs.getNotificationAsked(this@MainActivity) &&
+            ContextCompat.checkSelfPermission(
                 this@MainActivity,
                 Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED

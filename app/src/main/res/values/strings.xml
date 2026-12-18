@@ -1,4 +1,23 @@
 <resources>
+    <string name="onboarding_skip">Skip</string>
+    <string name="onboarding_next">Next</string>
+    <string name="onboarding_turn_on">Turn on daily quote</string>
+    <string name="onboarding_not_now">Not now</string>
+    <string name="onboarding_season_title">Happy New Year 2027</string>
+    <string name="onboarding_season_body">More than 300 wishes, quotes and status lines for family, friends, love and work.</string>
+    <string name="onboarding_season_sample">Happy New Year 2027! May this year bring you good health, steady happiness and people who make every day lighter.</string>
+    <string name="onboarding_picture_title">Make it a picture</string>
+    <string name="onboarding_picture_body">Tap a wish to change its background, then share it in any app.</string>
+    <string name="onboarding_picture_sample">Of everything 2026 gave me, you are what I\'m keeping. Happy New Year, my love.</string>
+    <string name="onboarding_quotes_title">48,000 quotes for every day</string>
+    <string name="onboarding_quotes_body">Life, success, love, happiness, wisdom and more, in 30 categories.</string>
+    <string name="onboarding_quotes_sample">Well done is better than well said.\n\n— Benjamin Franklin</string>
+    <string name="onboarding_wallpaper_title">Make it yours</string>
+    <string name="onboarding_wallpaper_body">Tap a quote to change its background. Share it as a picture or set it as your wallpaper.</string>
+    <string name="onboarding_wallpaper_sample">A journey of a thousand miles begins with a single step.\n\n— Lao Tzu</string>
+    <string name="onboarding_reminder_title">A quote every morning</string>
+    <string name="onboarding_reminder_body">Start each day with one good thought. We send it around 9 in the morning. You can turn it off in your phone\'s settings.</string>
+    <string name="onboarding_reminder_sample">Little strokes fell great oaks.\n\n— Benjamin Franklin</string>
     <string name="ny_label">NEW YEAR 2027</string>
     <string name="ny_title">Happy New Year 2027</string>
     <string name="ny_text">Wishes and quotes to share with the people you love</string>
