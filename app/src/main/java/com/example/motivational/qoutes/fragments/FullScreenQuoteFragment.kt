@@ -1,27 +1,28 @@
 package com.example.motivational.qoutes.fragments
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.WallpaperManager
-import android.content.ActivityNotFoundException
-import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
-import android.os.Environment
-import android.os.Handler
-import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.core.app.ShareCompat
-import androidx.core.content.FileProvider
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
-import androidx.core.view.drawToBitmap
+import androidx.core.os.bundleOf
+import androidx.core.view.doOnPreDraw
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import com.example.motivational.qoutes.BuildConfig
+import androidx.lifecycle.lifecycleScope
 import com.example.motivational.qoutes.R
 import com.example.motivational.qoutes.activities.FullViewActivity
 import com.example.motivational.qoutes.database.QuotModel
@@ -29,14 +30,19 @@ import com.example.motivational.qoutes.database.QuotViewModel
 import com.example.motivational.qoutes.databinding.FragmentFullScreenQuoteBinding
 import com.example.motivational.qoutes.interfaces.InterfaceMisClick
 import com.example.motivational.qoutes.utils.*
-import com.example.motivational.qoutes.utils.Misc.getName
 import com.example.motivational.qoutes.utils.Misc.wallpaperInt
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.firebase.analytics.ktx.analytics
+import com.google.firebase.ktx.Firebase
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import java.io.File
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.util.Locale
+import kotlin.coroutines.resume
 
 private const val ARG_PARAM1 = "param1"
 private const val ARG_PARAM2 = "param2"
@@ -52,6 +58,13 @@ class FullScreenQuoteFragment : Fragment() {
         get() = (seasonQuote ?: param1)?.let { if (Season.isSeasonal(it)) Season.cardText(it) else it.Quote }
     private lateinit var vMdl: QuotViewModel
     private lateinit var infc: InterfaceMisClick
+    private var imageJob: Job? = null
+    private var wallpaperDialog: CustomDialog? = null
+    private val requestWritePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (param1 != null && view != null) {
+            if (granted) saveQuote() else showToast(R.string.save_failed)
+        }
+    }
     private val textToSpeechEngine: TextToSpeech by lazy {
         // Pass in context and the listener.
         TextToSpeech(requireContext(),
@@ -79,7 +92,7 @@ class FullScreenQuoteFragment : Fragment() {
         }
     }
 
-    @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
+    @SuppressLint("ClickableViewAccessibility")
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -119,7 +132,7 @@ class FullScreenQuoteFragment : Fragment() {
         binding.adFrameLayout.visibility = View.GONE
         binding.quotLayout.qoutData.text = cardText
         if (param1 == null) {
-            binding.quotLayout.qoutData.text = "Either you run the day or the day runs you"
+            binding.quotLayout.qoutData.setText(R.string.filler_quote)
         }
         val wish = seasonQuote
         if (wish != null) {
@@ -131,6 +144,7 @@ class FullScreenQuoteFragment : Fragment() {
         }
 
         updateUi()
+        if (param1 == null) return binding.root
         btnClicks()
 
         binding.root.setOnClickListener {
@@ -155,7 +169,7 @@ class FullScreenQuoteFragment : Fragment() {
         binding.root.setOnLongClickListener {
             if (!infc.onMisTouch(param1)) {
                 Misc.copyToClip(requireContext(), cardText ?: "")
-                Misc.showSnackBar(binding.constraintLayoutOptions, "Quote Copied!")
+                Misc.showSnackBar(binding.constraintLayoutOptions, getString(R.string.quote_copied))
             }
             return@setOnLongClickListener true
         }
@@ -163,7 +177,8 @@ class FullScreenQuoteFragment : Fragment() {
     }
 
     private fun btnClicks() {
-        val hiddenWallpaper = if (seasonQuote == null) View.GONE else View.VISIBLE
+        val options = binding.bottomSheetQualities
+        val sheet = BottomSheetBehavior.from(options.frameLayout)
         binding.btnFullScreenClose.setOnClickListener {
         }
         binding.btnSpk.setOnClickListener {
@@ -180,256 +195,143 @@ class FullScreenQuoteFragment : Fragment() {
         }
         binding.btnCopy.setOnClickListener {
             Misc.copyToClip(requireContext(), cardText ?: "")
-            Misc.showSnackBar(binding.constraintLayoutOptions, "Quote Copied!")
+            Misc.showSnackBar(binding.constraintLayoutOptions, getString(R.string.quote_copied))
         }
-        binding.btnShare.setOnClickListener {
-
-            BottomSheetBehavior.from(binding.bottomSheetQualities.frameLayout).state =
-                BottomSheetBehavior.STATE_EXPANDED
-
-            binding.bottomSheetQualities.btnClose.setOnClickListener {
-                BottomSheetBehavior.from(binding.bottomSheetQualities.frameLayout).state =
-                    BottomSheetBehavior.STATE_COLLAPSED
-            }
-            binding.bottomSheetQualities.btnSetWallpaper.setOnClickListener {
-                BottomSheetBehavior.from(binding.bottomSheetQualities.frameLayout).state =
-                    BottomSheetBehavior.STATE_COLLAPSED
-                binding.quotLayout.qoutWallpaper.visibility = View.VISIBLE
-                Handler(Looper.getMainLooper()).postDelayed({
-                    CoroutineScope(Dispatchers.IO).launch {
-                        var dlg: CustomDialog? = null
-                        requireActivity().runOnUiThread {
-                            dlg = Misc.showProgressD(requireContext())
-                        }
-                        WallpaperManager.getInstance(requireContext())
-                            .setBitmap(binding.quotLayout.root.drawToBitmap())
-                        requireActivity().runOnUiThread {
-                            binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
-                            Toast.makeText(
-                                requireContext(),
-                                "Wallpaper Updated!",
-                                Toast.LENGTH_SHORT
-                            )
-                                .show()
-                            dlg?.dismiss()
-                        }
-                    }
-                }, 10)
-            }
-            binding.bottomSheetQualities.btnDownload.setOnClickListener {
-                BottomSheetBehavior.from(binding.bottomSheetQualities.frameLayout).state =
-                    BottomSheetBehavior.STATE_COLLAPSED
-                val wallpaper = binding.quotLayout.qoutWallpaper
-                val visibility = wallpaper.visibility
-                if (seasonQuote != null) wallpaper.visibility = View.VISIBLE
-                Misc.downloadImg(
-                    requireContext(),
-                    binding.quotLayout.root.drawToBitmap(),
-                    param1
-                )
-                wallpaper.visibility = visibility
-                Toast.makeText(context, "Saved!", Toast.LENGTH_SHORT).show()
-            }
-            binding.bottomSheetQualities.btnPlaySound.setOnClickListener {
-                BottomSheetBehavior.from(binding.bottomSheetQualities.frameLayout).state =
-                    BottomSheetBehavior.STATE_COLLAPSED
-                textToSpeechEngine.speak(cardText, TextToSpeech.QUEUE_FLUSH, null, "tts1")
-
-            }
-            binding.bottomSheetQualities.btnMoreOpts.setOnClickListener {
-                binding.quotLayout.qoutWallpaper.visibility = View.VISIBLE
-                Handler(Looper.getMainLooper()).postDelayed({
-                    BottomSheetBehavior.from(binding.bottomSheetQualities.frameLayout).state =
-                        BottomSheetBehavior.STATE_COLLAPSED
-                    Misc.downloadImg(
-                        requireContext(),
-                        binding.quotLayout.root.drawToBitmap(),
-                        param1
-                    )
-                    binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
-                    val model =
-                        File(
-                            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
-                            "${getName(param1?.Category, param1?.id)}.jpg"
-                        )
-
-                    Log.d("logkey", "Model Path: ${model.absolutePath}")
-                    val intentBuilder: ShareCompat.IntentBuilder =
-                        ShareCompat.IntentBuilder.from(requireActivity())
-                            .setType("image/*")
-                    intentBuilder.addStream(
-                        FileProvider.getUriForFile(
-                            requireContext(),
-                            BuildConfig.APPLICATION_ID + ".provider",
-                            model
-                        )
-                    )
-                    val intent = intentBuilder.intent.setAction(Intent.ACTION_SEND)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    startActivity(Intent.createChooser(intent, "Send to "))
-                }, 100)
-
-            }
-            binding.bottomSheetQualities.btnRed.setOnClickListener {
-                binding.quotLayout.qoutWallpaper.visibility = View.VISIBLE
-                Handler(Looper.getMainLooper()).postDelayed({
-                    Misc.downloadImg(
-                        requireContext(),
-                        binding.quotLayout.root.drawToBitmap(),
-                        param1
-                    )
-                    binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
-                    val model = File(
-                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
-                        "${getName(param1?.Category, param1?.id)}.jpg"
-                    )
-                    val intent = Intent(Intent.ACTION_SEND)
-                    intent.type = "image/*"
-                    intent.putExtra(
-                        Intent.EXTRA_STREAM, FileProvider.getUriForFile(
-                            requireContext(),
-                            BuildConfig.APPLICATION_ID + ".provider",
-                            model
-                        )
-                    )
-                    intent.setPackage("com.instagram.android") // Specify Instagram's package name
-
-                    try {
-                        startActivity(intent)
-                    } catch (e: ActivityNotFoundException) {
-                        // Instagram not installed on the device
-                        Toast.makeText(context, "Instagram is not installed", Toast.LENGTH_SHORT)
-                            .show()
-                    }
-                }, 100)
-            }
-            binding.bottomSheetQualities.btnBlack.setOnClickListener {
-                binding.quotLayout.qoutWallpaper.visibility = View.VISIBLE
-                Handler(Looper.getMainLooper()).postDelayed({
-                    Misc.downloadImg(
-                        requireContext(),
-                        binding.quotLayout.root.drawToBitmap(),
-                        param1
-                    )
-                    binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
-
-                    val model = File(
-                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
-                        "${getName(param1?.Category, param1?.id)}.jpg"
-                    )
-                    val intent = Intent(Intent.ACTION_SEND)
-                    intent.type = "image/*"
-                    intent.putExtra(
-                        Intent.EXTRA_STREAM, FileProvider.getUriForFile(
-                            requireContext(),
-                            BuildConfig.APPLICATION_ID + ".provider",
-                            model
-                        )
-                    )
-                    intent.setPackage("com.zhiliaoapp.musically") // Specify Instagram's package name
-
-                    try {
-                        startActivity(intent)
-                    } catch (e: ActivityNotFoundException) {
-                        // Instagram not installed on the device
-                        Toast.makeText(context, "Tiktok is not installed", Toast.LENGTH_SHORT)
-                            .show()
-                    }
-                }, 100)
-            }
-            binding.bottomSheetQualities.btnBlue.setOnClickListener {
-                binding.quotLayout.qoutWallpaper.visibility = View.VISIBLE
-                Handler(Looper.getMainLooper()).postDelayed({
-                    Misc.downloadImg(
-                        requireContext(),
-                        binding.quotLayout.root.drawToBitmap(),
-                        param1
-                    )
-                    binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
-
-                    val model = File(
-                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
-                        "${getName(param1?.Category, param1?.id)}.jpg"
-                    )
-                    val intent = Intent(Intent.ACTION_SEND)
-                    intent.type = "image/*"
-                    intent.putExtra(
-                        Intent.EXTRA_STREAM, FileProvider.getUriForFile(
-                            requireContext(),
-                            BuildConfig.APPLICATION_ID + ".provider",
-                            model
-                        )
-                    )
-                    intent.setPackage("com.facebook.katana") // Specify Instagram's package name
-
-                    try {
-                        startActivity(intent)
-                    } catch (e: ActivityNotFoundException) {
-                        // Instagram not installed on the device
-                        Toast.makeText(context, "Facebook is not installed", Toast.LENGTH_SHORT)
-                            .show()
-                    }
-                }, 100)
-            }
-            binding.bottomSheetQualities.btnGreen.setOnClickListener {
-                binding.quotLayout.qoutWallpaper.visibility = View.VISIBLE
-                Handler(Looper.getMainLooper()).postDelayed({
-                    Misc.downloadImg(
-                        requireContext(),
-                        binding.quotLayout.root.drawToBitmap(),
-                        param1
-                    )
-                    binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
-                    val model =
-                        File(
-                            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
-                            "${getName(param1?.Category, param1?.id)}.jpg"
-                        )
-                    Misc.onShare(requireContext(), model)
-                }, 100)
-            }
-            binding.bottomSheetQualities.btnSparrow.setOnClickListener {
-                binding.quotLayout.qoutWallpaper.visibility = View.VISIBLE
-                Handler(Looper.getMainLooper()).postDelayed({
-                    Misc.downloadImg(
-                        requireContext(),
-                        binding.quotLayout.root.drawToBitmap(),
-                        param1
-                    )
-                    binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
-
-                    val model = File(
-                        Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
-                        "${getName(param1?.Category, param1?.id)}.jpg"
-                    )
-                    val intent = Intent(Intent.ACTION_SEND)
-                    intent.type = "image/*"
-                    intent.putExtra(
-                        Intent.EXTRA_STREAM, FileProvider.getUriForFile(
-                            requireContext(),
-                            BuildConfig.APPLICATION_ID + ".provider",
-                            model
-                        )
-                    )
-                    intent.setPackage("com.twitter.android") // Specify Instagram's package name
-
-                    try {
-                        startActivity(intent)
-                    } catch (e: ActivityNotFoundException) {
-                        // Instagram not installed on the device
-                        Toast.makeText(context, "Twitter is not installed", Toast.LENGTH_SHORT)
-                            .show()
-                    }
-                }, 100)
-            }
-
-//                val bottomSheetDialog = BottomSheetDialogD(requireActivity(), param1!!,binding.quotLayout.root.drawToBitmap())
-//                bottomSheetDialog.show(requireActivity().supportFragmentManager, "bottomSheet")
-//            binding.quotLayout.qoutWallpaper.visibility=View.VISIBLE
-
-
+        binding.btnShare.setOnClickListener { sheet.state = BottomSheetBehavior.STATE_EXPANDED }
+        options.btnClose.setOnClickListener { sheet.state = BottomSheetBehavior.STATE_COLLAPSED }
+        options.btnPlaySound.setOnClickListener {
+            sheet.state = BottomSheetBehavior.STATE_COLLAPSED
+            textToSpeechEngine.speak(cardText, TextToSpeech.QUEUE_FLUSH, null, "tts1")
         }
+        options.btnMoreOpts.setOnClickListener {
+            sheet.state = BottomSheetBehavior.STATE_COLLAPSED
+            share(ShareTarget.MORE)
+        }
+        options.btnRed.setOnClickListener { share(ShareTarget.INSTAGRAM) }
+        options.btnBlack.setOnClickListener { share(ShareTarget.TIKTOK) }
+        options.btnBlue.setOnClickListener { share(ShareTarget.FACEBOOK) }
+        options.btnGreen.setOnClickListener { share(ShareTarget.WHATSAPP) }
+        options.btnSparrow.setOnClickListener { share(ShareTarget.X) }
+        options.btnSetWallpaper.setOnClickListener {
+            sheet.state = BottomSheetBehavior.STATE_COLLAPSED
+            setWallpaper()
+        }
+        options.btnDownload.setOnClickListener {
+            sheet.state = BottomSheetBehavior.STATE_COLLAPSED
+            val permission = Manifest.permission.WRITE_EXTERNAL_STORAGE
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                ContextCompat.checkSelfPermission(requireContext(), permission) != PackageManager.PERMISSION_GRANTED
+            ) {
+                requestWritePermission.launch(permission)
+            } else {
+                saveQuote()
+            }
+        }
+    }
 
+    private fun withCard(action: suspend (Bitmap) -> Unit) {
+        if (param1 == null || imageJob?.isActive == true) return
+        imageJob = viewLifecycleOwner.lifecycleScope.launch {
+            val card = binding.quotLayout.root
+            val wallpaper = binding.quotLayout.qoutWallpaper
+            val hiddenWallpaper = if (seasonQuote == null) View.GONE else View.VISIBLE
+            wallpaper.visibility = View.VISIBLE
+            val bitmap = try {
+                if (hiddenWallpaper == View.GONE || !card.isLaidOut) {
+                    suspendCancellableCoroutine<Unit> { continuation ->
+                        val listener = wallpaper.doOnPreDraw { continuation.resume(Unit) }
+                        continuation.invokeOnCancellation { listener.removeListener() }
+                    }
+                }
+                ShareImage.capture(card)
+            } finally {
+                wallpaper.visibility = hiddenWallpaper
+            }
+            action(bitmap)
+        }
+    }
+
+    private suspend fun marked(bitmap: Bitmap): Bitmap {
+        val name = getString(R.string.share_mark)
+        val density = resources.displayMetrics.density
+        return withContext(Dispatchers.Default) { ShareImage.withMark(bitmap, name, density) }
+    }
+
+    private fun share(target: ShareTarget) = withCard { bitmap ->
+        val app = requireContext().applicationContext
+        val seasonal = Season.isSeasonal(param1)
+        val caption = getString(
+            if (seasonal) R.string.share_caption_season else R.string.share_caption,
+            ShareText.link(app.packageName, ShareText.campaign(seasonal))
+        )
+        try {
+            val uri = ShareImage.write(app, marked(bitmap))
+            val host = activity ?: return@withCard
+            if (ShareImage.send(host, uri, caption, target)) logShare(target.key, shareSeason)
+        } catch (e: IOException) {
+            Log.e("ShareImage", "Cannot write share image", e)
+            showToast(R.string.share_failed)
+        } catch (e: SecurityException) {
+            Log.e("ShareImage", "Cannot share image", e)
+            showToast(R.string.share_failed)
+        }
+    }
+
+    private fun saveQuote() = withCard { bitmap ->
+        val app = requireContext().applicationContext
+        val season = shareSeason
+        val image = marked(bitmap)
+        val saved = withContext(Dispatchers.IO) {
+            val success = ShareImage.saveToGallery(app, image, "quote_${System.currentTimeMillis()}.jpg")
+            if (success) logShare("download", season)
+            success
+        }
+        showToast(if (saved) R.string.saved else R.string.save_failed)
+    }
+
+    private fun setWallpaper() = withCard { bitmap ->
+        if (!isAdded) return@withCard
+        val app = requireContext().applicationContext
+        val season = shareSeason
+        wallpaperDialog = Misc.showProgressD(requireContext())
+        try {
+            withContext(Dispatchers.IO) {
+                WallpaperManager.getInstance(app).setBitmap(bitmap)
+                logShare("wallpaper", season)
+            }
+            showToast(R.string.wallpaper_updated)
+        } catch (e: IOException) {
+            Log.e("ShareImage", "Cannot set wallpaper", e)
+            showToast(R.string.wallpaper_failed)
+        } catch (e: SecurityException) {
+            Log.e("ShareImage", "Wallpaper access denied", e)
+            showToast(R.string.wallpaper_failed)
+        } finally {
+            if (isAdded) dismissWallpaperDialog()
+        }
+    }
+
+    private val shareSeason: String
+        get() = seasonQuote?.Tags?.firstOrNull() ?: "none"
+
+    private fun logShare(target: String, season: String) {
+        Firebase.analytics.logEvent("quote_share", bundleOf(
+            "target" to target, "season" to season
+        ))
+    }
+
+    private fun showToast(@StringRes message: Int) {
+        if (isAdded) Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun dismissWallpaperDialog() {
+        wallpaperDialog?.dismiss()
+        wallpaperDialog = null
+    }
+
+    override fun onDestroyView() {
+        dismissWallpaperDialog()
+        super.onDestroyView()
     }
 
 

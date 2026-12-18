@@ -19,10 +19,28 @@
     <string name="loading_quotes">Loading quotes…</string>
     <string name="quotes_unavailable">Couldn\'t load the quotes. Please close the app and open it again.</string>
     <string name="app_name">Daily Quotes</string>
+    <!-- Drawn small at the bottom of a shared picture: the name people can search for in Play. -->
+    <string name="share_mark" translatable="false">Daily Motivation Quotes</string>
+    <string name="share_caption_season">More New Year wishes: %1$s</string>
+    <string name="share_caption">More quotes like this: %1$s</string>
+    <string name="share_app_missing">%1$s is not installed</string>
+    <string name="share_more">Share with</string>
+    <string name="share_instagram">Instagram</string>
+    <string name="share_tiktok">TikTok</string>
+    <string name="share_facebook">Facebook</string>
+    <string name="share_whatsapp">WhatsApp</string>
+    <string name="share_x">X</string>
+    <string name="share_failed">Could not share the picture</string>
+    <string name="saved">Saved to your gallery</string>
+    <string name="save_failed">Could not save the picture</string>
+    <string name="wallpaper_updated">Wallpaper updated</string>
+    <string name="wallpaper_failed">Could not set the wallpaper</string>
+    <string name="filler_quote">Either you run the day or the day runs you</string>
+    <string name="quote_copied">Quote Copied!</string>
     <string name="shared_pref_name">Shared Perefrence Quotes</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
-    <string name="handClickString">Tap on screen to change the wallpaer</string>
+    <string name="handClickString">Tap the screen to change the wallpaper</string>
     <string name="slideString">Slide down or up for other quotes</string>
     <string name="categories">Categories</string>
     <string name="ad">Ad</string>

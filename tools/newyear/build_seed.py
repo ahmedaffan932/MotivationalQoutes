@@ -3,7 +3,8 @@
 Run:  python -I tools/newyear/build_seed.py [version]
 
 One text per line; a line that starts with # is a note and is skipped. In classic.txt a line is
-"quote | author", and " / " in it is a line break (verse). Every text gets:
+"quote | author"; " / " marks where a line of verse ends in the source. On a phone a line of verse is
+wider than the card, so the app shows verse as running text and the mark becomes a space. Every text gets:
 - a fixed negative id: the group's base minus the text's number in its file. Phones keep favourites by id,
   so after a release only ADD lines at the end of a file; to change a text keep its place, and raise the
   version.
@@ -53,11 +54,11 @@ def main():
                 quote, _, author = (part.strip() for part in line.rpartition('|'))
                 if not quote or not author:
                     problems.append('%s text %d: expected "quote | author"' % (tag, n + 1))
-                quote = quote.replace(' / ', '\n')
+                quote = quote.replace(' / ', ' ')   # see the note at the top: verse is shown as running text
             where = '%s text %d' % (tag, n + 1)
             if len(quote) > MAX_LENGTH:
                 problems.append('%s: %d characters' % (where, len(quote)))
-            odd = sorted(set(quote + author) - ALLOWED - {'\n'})
+            odd = sorted(set(quote + author) - ALLOWED)
             if odd:
                 problems.append('%s: unexpected characters %r' % (where, odd))
             key = quote.lower()

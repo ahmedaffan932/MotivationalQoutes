@@ -1,4 +1,4 @@
-# Classic quotes. One per line: quote | author. " / " marks a line break in verse.
+# Classic quotes. One per line: quote | author. " / " marks the end of a line of verse in the source.
 # Every wording was read in the source named above it (checked 18 Dec 2026). All are out of copyright.
 # Only add lines at the end.
 # Tennyson, In Memoriam A.H.H., 1850 (CVI)
