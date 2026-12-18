@@ -43,8 +43,9 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_marginTop="48dp"
-            android:layout_marginBottom="@dimen/_150sdp"
-            android:fillViewport="true">
+            android:layout_marginBottom="@dimen/onboarding_text_bottom"
+            android:fillViewport="true"
+            android:scrollbars="none">
 
             <LinearLayout
                 android:id="@+id/pageText"
@@ -61,7 +62,7 @@
                 <androidx.appcompat.widget.AppCompatTextView
                     android:id="@+id/pageSample"
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/_150sdp"
+                    android:layout_height="@dimen/onboarding_sample_height"
                     android:fontFamily="@font/raleway"
                     android:gravity="center"
                     android:shadowColor="@color/black"

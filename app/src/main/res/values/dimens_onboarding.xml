@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Onboarding: the sample text and the space kept free for the dots and buttons. -->
+    <dimen name="onboarding_sample_height">@dimen/_150sdp</dimen>
+    <dimen name="onboarding_text_bottom">@dimen/_150sdp</dimen>
+</resources>

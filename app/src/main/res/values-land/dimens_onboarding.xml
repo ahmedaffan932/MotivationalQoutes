@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sideways the screen is short: a smaller sample keeps the title and text in view. -->
+    <dimen name="onboarding_sample_height">@dimen/_70sdp</dimen>
+    <dimen name="onboarding_text_bottom">@dimen/_110sdp</dimen>
+</resources>
