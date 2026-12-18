@@ -66,15 +66,16 @@ object QuoteImport {
                 }
             } catch (e: Exception) {
                 report("Quote import failed", e)
-                progress.value = progress.value.copy(failed = true)
-                allowRetry()
+                failAndAllowRetry()
             }
         }
     }
 
+    // Both under start()'s lock: a screen that sees the failure and calls start() at once gets its retry.
     @Synchronized
-    private fun allowRetry() {
+    private fun failAndAllowRetry() {
         started = false
+        progress.value = progress.value.copy(failed = true)
     }
 
     /** Logged, and sent to Crashlytics as a non-fatal problem so a failing import is seen. */

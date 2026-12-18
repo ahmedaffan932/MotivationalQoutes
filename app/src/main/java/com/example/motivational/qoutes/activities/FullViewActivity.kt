@@ -95,11 +95,16 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
             else -> cat.toUpperCase()
         }
         if (seasonMode || favourites) {
-            // A wish brings its own background: let the page run to the bottom edge, so no strip of the
-            // screen's wallpaper shows under it. (The banner container below is never filled.)
-            (binding.quotesViewPager.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin = 0
-            binding.quotesViewPager.requestLayout()
+            // A wish brings its own background: let the page, and the screen's wallpaper behind ordinary
+            // pages, run to the bottom edge, so no strip shows under a wish. (The banner container below
+            // is never filled.)
+            for (view in listOf(binding.quotesViewPager, binding.qoutWallpaper)) {
+                (view.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin = 0
+                view.requestLayout()
+            }
         }
+        // The background the user chose last, which is also the one a shared picture gets.
+        if (!seasonMode) binding.qoutWallpaper.setImageResource(UtilLists.wallpapers[Misc.wallpaperInt])
         if (seasonMode) {
             val tag = (savedInstanceState ?: intent.extras)?.getString("group")
             selectedGroup = Season.groups.firstOrNull { it.tag == tag }?.tag
@@ -214,9 +219,8 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
     }
 
     override fun onMisTouch(model: QuotModel?): Boolean {
-        val index = if (cat == SEASON_CATEGORY && model != null) {
-            lstQuot.indexOfFirst { it?.id == model.id }
-        } else lstQuot.indexOf(model)
+        // By id: a page restored after a rotation holds its own copy of the row.
+        val index = if (model != null) lstQuot.indexOfFirst { it?.id == model.id } else lstQuot.indexOf(model)
         return if (binding.quotesViewPager.currentItem == index) {
             false
         } else {

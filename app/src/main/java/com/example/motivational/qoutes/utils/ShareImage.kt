@@ -50,9 +50,10 @@ internal fun prepareShareDirectory(directory: File, now: Long = System.currentTi
     val files = directory.listFiles() ?: throw IOException("Cannot list $directory")
     for (file in files) {
         val ours = file.isFile && file.name.startsWith("quote_") && file.name.endsWith(".jpg")
-        if (ours && now - file.lastModified() > SHARED_KEEP_MILLIS) {
-            if (!file.delete()) throw IOException("Cannot delete $file")
-        }
+        val modified = file.lastModified()
+        // Best effort: an unknown age (0) is kept, and an old file that will not go (Android may have
+        // cleared it meanwhile) must not stop a new share.
+        if (ours && modified > 0 && now - modified > SHARED_KEEP_MILLIS) file.delete()
     }
 }
 

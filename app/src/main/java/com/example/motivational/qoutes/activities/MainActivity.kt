@@ -161,6 +161,8 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         lifecycleScope.launch {
             QuoteImport.state.flowWithLifecycle(lifecycle).collect { state ->
                 seasonMissing = state.seedReady && vMdl.readByCat(SEASON_CATEGORY).isEmpty()
+                // A failed first import: do not leave the reserved trending block blank.
+                if (state.failed && !state.mainReady) binding.quotesViewPager.visibility = View.GONE
                 updateSeasonVisibility()
             }
         }
