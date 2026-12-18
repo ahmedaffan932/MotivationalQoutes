@@ -9,6 +9,8 @@
     <color name="white">#FFFFFFFF</color>
 
     <color name="clr_dark_grey">#202020</color>
+    <color name="ny_midnight">#0B1437</color>
+    <color name="ny_gold">#FFD56E</color>
     <color name="clr_dark_orange">#FB9815</color>
     <color name="clr_dark_yellow">#FDE902</color>
     <color name="clr_blue">#3974E6</color>

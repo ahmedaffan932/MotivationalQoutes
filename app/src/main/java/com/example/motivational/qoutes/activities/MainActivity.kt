@@ -23,6 +23,7 @@ import android.widget.TextView.OnEditorActionListener
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.os.bundleOf
 import androidx.core.view.GravityCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -49,15 +50,19 @@ import com.example.motivational.qoutes.interfaces.InterfaceCatClick
 import com.example.motivational.qoutes.interfaces.InterfaceUserInterfere
 import com.example.motivational.qoutes.utils.AppLinks
 import com.example.motivational.qoutes.utils.NotificationScheduler
+import com.example.motivational.qoutes.utils.Season
 import com.example.motivational.qoutes.utils.SystemBars
 import com.example.motivational.qoutes.utils.TapGuard
 import com.example.motivational.qoutes.utils.UtilLists
 import com.example.motivational.qoutes.utils.Misc
 import com.google.android.material.tabs.TabLayoutMediator
+import com.google.firebase.analytics.ktx.analytics
+import com.google.firebase.ktx.Firebase
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEvent
+import java.time.LocalDate
 
 
 @AndroidEntryPoint
@@ -65,7 +70,8 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
     private lateinit var binding: ActivityMainBinding
     private lateinit var vMdl: QuotViewModel
     private var arrListTrendingKerosil = ArrayList<QuotModel>()
-    private var showSeasonCategory = false
+    private var hasSeasonRows = false
+    private var keyboardOpen = false
     private var kerosilSpinnerHandler: Handler? = null
 
     /** One category opens per tap; reset when this screen is back in front. */
@@ -83,6 +89,8 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         SystemBars.padToBars(binding.mainView, keyboard = true, alsoPad = listOf(binding.navPanel))
 
         setCategoriesRecyclerView()
+        binding.cardSeason.setOnClickListener { openSeason(null) }
+        Season.fillGroups(binding.seasonGroups, Season.groups.drop(1), null, ::openSeason)
 
 
         // Shown only if a native is ready now, before the first layout: it never appears late
@@ -93,11 +101,9 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         KeyboardVisibilityEvent.setEventListener(
             this
         ) { isOpen ->
-            if (isOpen) {
-                binding.clViewPager.visibility = View.GONE
-            } else {
-                binding.clViewPager.visibility = View.VISIBLE
-            }
+            keyboardOpen = isOpen
+            binding.clViewPager.visibility = if (isOpen) View.GONE else View.VISIBLE
+            updateSeasonVisibility()
         }
 
         binding.etSearch.setOnEditorActionListener(
@@ -149,14 +155,13 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         //initialize kerosil list
         if (!QuoteImport.state.value.mainReady) binding.quotesViewPager.visibility = View.GONE
         lifecycleScope.launch {
-            QuoteImport.state.flowWithLifecycle(lifecycle).first { state ->
-                val showSeason = state.seedReady && !state.mainReady && vMdl.readByCat(SEASON_CATEGORY).isNotEmpty()
-                if (showSeason != showSeasonCategory) {
-                    showSeasonCategory = showSeason
-                    setCategoriesRecyclerView(binding.etSearch.text.toString())
-                }
-                state.mainReady
+            QuoteImport.state.flowWithLifecycle(lifecycle).collect { state ->
+                hasSeasonRows = state.seedReady && vMdl.readByCat(SEASON_CATEGORY).isNotEmpty()
+                updateSeasonVisibility()
             }
+        }
+        lifecycleScope.launch {
+            QuoteImport.state.flowWithLifecycle(lifecycle).first { it.mainReady }
             val trndLst = vMdl.readByCat("")
             arrListTrendingKerosil.addAll(trndLst.take(6))
             binding.quotesViewPager.visibility =
@@ -272,6 +277,27 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
 
     }
 
+    override fun onStart() {
+        super.onStart()
+        // The season ends on a date: look again each time the screen comes back.
+        updateSeasonVisibility()
+    }
+
+    private fun updateSeasonVisibility() {
+        val visible = hasSeasonRows && !keyboardOpen && Season.isOn(LocalDate.now())
+        binding.cardSeason.visibility = if (visible) View.VISIBLE else View.GONE
+        binding.seasonGroupsScroll.visibility = binding.cardSeason.visibility
+    }
+
+    private fun openSeason(tag: String?) {
+        if (!categoryTap.tryEnter()) return
+        Firebase.analytics.logEvent("ny_open", bundleOf("group" to (tag ?: "all"), "from" to "home"))
+        val intent = Intent(this, FullViewActivity::class.java).putExtra("cat", SEASON_CATEGORY)
+        if (tag != null) intent.putExtra("group", tag)
+        startActivity(intent)
+        overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+    }
+
     override fun onResume() {
         super.onResume()
         categoryTap.reset()
@@ -373,9 +399,6 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
 
     private fun setCategoriesRecyclerView(search: String = "") {
         val arrCategories = ArrayList<Category>()
-        if (showSeasonCategory && SEASON_CATEGORY.contains(search)) {
-            arrCategories.add(Category(SEASON_CATEGORY, UtilLists.wallpapers.first()))
-        }
         for (i in 0 until UtilLists.cats.size) {
             if (UtilLists.cats[i].contains(search)) {
                 arrCategories.add(Category(UtilLists.cats[i], UtilLists.catWallpapers[i]))

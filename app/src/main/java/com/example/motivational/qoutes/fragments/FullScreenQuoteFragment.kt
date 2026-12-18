@@ -23,6 +23,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.example.motivational.qoutes.BuildConfig
 import com.example.motivational.qoutes.R
+import com.example.motivational.qoutes.activities.FullViewActivity
 import com.example.motivational.qoutes.database.QuotModel
 import com.example.motivational.qoutes.database.QuotViewModel
 import com.example.motivational.qoutes.databinding.FragmentFullScreenQuoteBinding
@@ -44,6 +45,11 @@ class FullScreenQuoteFragment : Fragment() {
     private lateinit var binding: FragmentFullScreenQuoteBinding
     private var param1: QuotModel? = null
     private var param2: Int? = null
+    private val seasonQuote: QuotModel?
+        get() = param1?.takeIf(Season::isSeasonal)?.let { (activity as? FullViewActivity)?.seasonWish(it) }
+    // A wish or classic quote keeps its author line wherever it is shown, Favourites included.
+    private val cardText: String?
+        get() = (seasonQuote ?: param1)?.let { if (Season.isSeasonal(it)) Season.cardText(it) else it.Quote }
     private lateinit var vMdl: QuotViewModel
     private lateinit var infc: InterfaceMisClick
     private val textToSpeechEngine: TextToSpeech by lazy {
@@ -111,20 +117,32 @@ class FullScreenQuoteFragment : Fragment() {
 
         binding.mView.visibility = View.VISIBLE
         binding.adFrameLayout.visibility = View.GONE
-        binding.quotLayout.qoutData.text = param1?.Quote
+        binding.quotLayout.qoutData.text = cardText
         if (param1 == null) {
             binding.quotLayout.qoutData.text = "Either you run the day or the day runs you"
         }
-        binding.quotLayout.qoutWallpaper.setImageResource(UtilLists.wallpapers[wallpaperInt])
+        val wish = seasonQuote
+        if (wish != null) {
+            // Each wish has its own background, so it stays in the page and moves with the swipe.
+            binding.quotLayout.qoutWallpaper.visibility = View.VISIBLE
+            binding.quotLayout.qoutWallpaper.setImageResource(Season.background(wish.wall))
+        } else {
+            binding.quotLayout.qoutWallpaper.setImageResource(UtilLists.wallpapers[wallpaperInt])
+        }
 
         updateUi()
         btnClicks()
 
         binding.root.setOnClickListener {
             if (!infc.onMisTouch(param1)) {
+                val currentWish = seasonQuote
                 if (BottomSheetBehavior.from(binding.bottomSheetQualities.frameLayout).state == BottomSheetBehavior.STATE_EXPANDED) {
                     BottomSheetBehavior.from(binding.bottomSheetQualities.frameLayout).state =
                         BottomSheetBehavior.STATE_COLLAPSED
+                } else if (currentWish != null) {
+                    currentWish.wall = Season.nextBackground(currentWish.wall)
+                    binding.quotLayout.qoutWallpaper.setImageResource(Season.background(currentWish.wall))
+                    infc.onWallChange(currentWish.wall)
                 } else {
                     wallpaperInt = Misc.getNextWallpaper(wallpaperInt)
                     binding.quotLayout.qoutWallpaper.setImageResource(UtilLists.wallpapers[wallpaperInt])
@@ -136,7 +154,7 @@ class FullScreenQuoteFragment : Fragment() {
         }
         binding.root.setOnLongClickListener {
             if (!infc.onMisTouch(param1)) {
-                Misc.copyToClip(requireContext(), param1?.Quote ?: "")
+                Misc.copyToClip(requireContext(), cardText ?: "")
                 Misc.showSnackBar(binding.constraintLayoutOptions, "Quote Copied!")
             }
             return@setOnLongClickListener true
@@ -145,14 +163,15 @@ class FullScreenQuoteFragment : Fragment() {
     }
 
     private fun btnClicks() {
+        val hiddenWallpaper = if (seasonQuote == null) View.GONE else View.VISIBLE
         binding.btnFullScreenClose.setOnClickListener {
         }
         binding.btnSpk.setOnClickListener {
-            textToSpeechEngine.speak(param1?.Quote, TextToSpeech.QUEUE_FLUSH, null, "tts1")
+            textToSpeechEngine.speak(cardText, TextToSpeech.QUEUE_FLUSH, null, "tts1")
         }
         binding.btnFav.setOnClickListener {
             // A filler page has no quote to save; updateQoute(null) crashed the app.
-            val quote = param1 ?: return@setOnClickListener
+            val quote = seasonQuote ?: param1 ?: return@setOnClickListener
             quote.isFav = if (quote.isFav == 1) 0 else 1
             CoroutineScope(Dispatchers.IO).launch {
                 vMdl.updateQoute(quote)
@@ -160,7 +179,7 @@ class FullScreenQuoteFragment : Fragment() {
             updateUi()
         }
         binding.btnCopy.setOnClickListener {
-            Misc.copyToClip(requireContext(), param1?.Quote ?: "")
+            Misc.copyToClip(requireContext(), cardText ?: "")
             Misc.showSnackBar(binding.constraintLayoutOptions, "Quote Copied!")
         }
         binding.btnShare.setOnClickListener {
@@ -185,7 +204,7 @@ class FullScreenQuoteFragment : Fragment() {
                         WallpaperManager.getInstance(requireContext())
                             .setBitmap(binding.quotLayout.root.drawToBitmap())
                         requireActivity().runOnUiThread {
-                            binding.quotLayout.qoutWallpaper.visibility = View.GONE
+                            binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
                             Toast.makeText(
                                 requireContext(),
                                 "Wallpaper Updated!",
@@ -200,17 +219,21 @@ class FullScreenQuoteFragment : Fragment() {
             binding.bottomSheetQualities.btnDownload.setOnClickListener {
                 BottomSheetBehavior.from(binding.bottomSheetQualities.frameLayout).state =
                     BottomSheetBehavior.STATE_COLLAPSED
+                val wallpaper = binding.quotLayout.qoutWallpaper
+                val visibility = wallpaper.visibility
+                if (seasonQuote != null) wallpaper.visibility = View.VISIBLE
                 Misc.downloadImg(
                     requireContext(),
                     binding.quotLayout.root.drawToBitmap(),
                     param1
                 )
+                wallpaper.visibility = visibility
                 Toast.makeText(context, "Saved!", Toast.LENGTH_SHORT).show()
             }
             binding.bottomSheetQualities.btnPlaySound.setOnClickListener {
                 BottomSheetBehavior.from(binding.bottomSheetQualities.frameLayout).state =
                     BottomSheetBehavior.STATE_COLLAPSED
-                textToSpeechEngine.speak(param1?.Quote, TextToSpeech.QUEUE_FLUSH, null, "tts1")
+                textToSpeechEngine.speak(cardText, TextToSpeech.QUEUE_FLUSH, null, "tts1")
 
             }
             binding.bottomSheetQualities.btnMoreOpts.setOnClickListener {
@@ -223,7 +246,7 @@ class FullScreenQuoteFragment : Fragment() {
                         binding.quotLayout.root.drawToBitmap(),
                         param1
                     )
-                    binding.quotLayout.qoutWallpaper.visibility = View.GONE
+                    binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
                     val model =
                         File(
                             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
@@ -255,7 +278,7 @@ class FullScreenQuoteFragment : Fragment() {
                         binding.quotLayout.root.drawToBitmap(),
                         param1
                     )
-                    binding.quotLayout.qoutWallpaper.visibility = View.GONE
+                    binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
                     val model = File(
                         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
                         "${getName(param1?.Category, param1?.id)}.jpg"
@@ -288,7 +311,7 @@ class FullScreenQuoteFragment : Fragment() {
                         binding.quotLayout.root.drawToBitmap(),
                         param1
                     )
-                    binding.quotLayout.qoutWallpaper.visibility = View.GONE
+                    binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
 
                     val model = File(
                         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
@@ -322,7 +345,7 @@ class FullScreenQuoteFragment : Fragment() {
                         binding.quotLayout.root.drawToBitmap(),
                         param1
                     )
-                    binding.quotLayout.qoutWallpaper.visibility = View.GONE
+                    binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
 
                     val model = File(
                         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
@@ -356,7 +379,7 @@ class FullScreenQuoteFragment : Fragment() {
                         binding.quotLayout.root.drawToBitmap(),
                         param1
                     )
-                    binding.quotLayout.qoutWallpaper.visibility = View.GONE
+                    binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
                     val model =
                         File(
                             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
@@ -373,7 +396,7 @@ class FullScreenQuoteFragment : Fragment() {
                         binding.quotLayout.root.drawToBitmap(),
                         param1
                     )
-                    binding.quotLayout.qoutWallpaper.visibility = View.GONE
+                    binding.quotLayout.qoutWallpaper.visibility = hiddenWallpaper
 
                     val model = File(
                         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES),
@@ -413,7 +436,7 @@ class FullScreenQuoteFragment : Fragment() {
     private fun updateUi() {
         binding.constraintLayoutOptions.visibility = View.VISIBLE
 //        binding.btnFullScreenClose.visibility = View.VISIBLE
-        if (param1?.isFav == 1) {
+        if ((seasonQuote ?: param1)?.isFav == 1) {
             binding.btnFav.setImageDrawable(
                 ResourcesCompat.getDrawable(
                     requireActivity().resources,
@@ -448,6 +471,7 @@ class FullScreenQuoteFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        seasonQuote?.let { binding.quotLayout.qoutWallpaper.setImageResource(Season.background(it.wall)) }
         updateUi()
     }
 

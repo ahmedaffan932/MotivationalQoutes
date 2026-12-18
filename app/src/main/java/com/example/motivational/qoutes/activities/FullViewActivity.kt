@@ -4,11 +4,13 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.adapter.FragmentStateAdapter
+import androidx.viewpager2.widget.ViewPager2
 import com.example.motivational.qoutes.R
 import com.example.motivational.qoutes.ads.*
 import com.example.motivational.qoutes.database.QuotModel
@@ -21,9 +23,12 @@ import com.example.motivational.qoutes.interfaces.InterfaceMisClick
 import com.example.motivational.qoutes.utils.CustomDialog
 import com.example.motivational.qoutes.utils.UtilLists
 import com.example.motivational.qoutes.utils.Misc
+import com.example.motivational.qoutes.utils.Season
 import com.example.motivational.qoutes.utils.SystemBars
 import com.example.motivational.qoutes.utils.UtilSharedPerefs
 import com.google.gson.Gson
+import com.google.firebase.analytics.ktx.analytics
+import com.google.firebase.ktx.Firebase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.mapNotNull
@@ -35,7 +40,12 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
     private var cat = ""
     private var position = 0
     private lateinit var vMdl: QuotViewModel
-    private var lstQuot = ArrayList<QuotModel?>()
+    private var lstQuot: List<QuotModel?> = emptyList()
+    private var seasonRows: List<QuotModel> = emptyList()
+    private var selectedGroup: String? = null
+    private val seasonPageChange = object : ViewPager2.OnPageChangeCallback() {
+        override fun onPageSelected(position: Int) = showSeasonBackground(position)
+    }
     private var myLoader: CustomDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,11 +61,10 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
         cat = intent.getStringExtra("cat") ?: ""
         position = intent.getIntExtra("pos", 0)
 
-        if (intent.getStringExtra("quote") != null) {
-            val objQuote = Gson().fromJson(intent.getStringExtra("quote"), QuotModel::class.java)
-            cat = objQuote.Category
-            Log.d("logKeyQuote", objQuote.Quote)
-            lstQuot.add(0, objQuote)
+        val openingQuote = intent.getStringExtra("quote")?.let { Gson().fromJson(it, QuotModel::class.java) }
+        if (openingQuote != null) {
+            cat = openingQuote.Category
+            Log.d("logKeyQuote", openingQuote.Quote)
         }
 
 
@@ -78,37 +87,88 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
         // After a failed import this tries again; otherwise it does nothing.
         QuoteImport.start(this)
         val favourites = cat == "MFAV"
-        binding.tvHeading.text = if (favourites) "Favourite" else cat.toUpperCase()
+        val seasonMode = cat == SEASON_CATEGORY
+        binding.tvHeading.text = when {
+            seasonMode -> getString(R.string.ny_heading)
+            favourites -> "Favourite"
+            else -> cat.toUpperCase()
+        }
+        if (seasonMode) {
+            val tag = (savedInstanceState ?: intent.extras)?.getString("group")
+            selectedGroup = Season.groups.firstOrNull { it.tag == tag }?.tag
+            binding.quotesViewPager.registerOnPageChangeCallback(seasonPageChange)
+        }
         lifecycleScope.launch {
             val quotes = if (favourites) vMdl.readAllFav() else readCategory()
-            withContext(Dispatchers.Default) {
-                lstQuot.addAll(quotes)
-                //adding ads in list
-                if (Ads.inBetweenQuotesNativeAdPosition > 1) {
-                    for (i in 0 until lstQuot.size) {
-                        if (i >= Ads.inBetweenQuotesNativeAdStartingIndex) {
-                            if (i % Ads.inBetweenQuotesNativeAdPosition == 0) {
-                                lstQuot.add(i, null)
-                            }
-                        }
-                    }
-                }
-            }
-            binding.quotesViewPager.adapter = QuotesPagerAdapter(this@FullViewActivity)
+            val rows = if (openingQuote == null) quotes else listOf(openingQuote) + quotes
             binding.quotesViewPager.offscreenPageLimit = 1
-            binding.quotesViewPager.currentItem = position
+            if (seasonMode) {
+                seasonRows = if (openingQuote == null) rows else rows.distinctBy { it.id }
+                savedInstanceState?.getBundle("walls")?.let { walls ->
+                    for (row in seasonRows) row.wall = walls.getInt(row.id.toString(), row.wall)
+                }
+                binding.seasonGroupsScroll.visibility = View.VISIBLE
+                Season.fillGroups(binding.seasonGroups, Season.groups, selectedGroup) { tag ->
+                    selectedGroup = tag
+                    Season.selectGroup(binding.seasonGroups, tag)
+                    showSeasonGroup(0)
+                    Firebase.analytics.logEvent("ny_open", bundleOf("group" to (tag ?: "all"), "from" to "screen"))
+                }
+                showSeasonGroup(savedInstanceState?.getInt("page", position) ?: position)
+            } else {
+                lstQuot = withContext(Dispatchers.Default) { pagerRows(rows) }
+                showPages(position)
+            }
             myLoader?.dismiss()
-            // Every category has quotes, so an empty one means the import failed.
-            if (lstQuot.isEmpty() && !favourites) binding.emptyFlag.setText(R.string.quotes_unavailable)
-            binding.emptyFlag.visibility = if (lstQuot.isEmpty()) View.VISIBLE else View.GONE
-            binding.emptyLottie.visibility =
-                if (lstQuot.isEmpty() && favourites) View.VISIBLE else View.GONE
         }
 
         // Back just closes the screen: no interstitial on Back or exit.
         binding.btnBack.setOnClickListener {
             finish()
         }
+    }
+
+    private fun showSeasonGroup(page: Int) {
+        lstQuot = pagerRows(Season.filter(seasonRows, selectedGroup))
+        showPages(page)
+        showSeasonBackground(binding.quotesViewPager.currentItem)
+    }
+
+    private fun showPages(page: Int) {
+        binding.quotesViewPager.adapter = QuotesPagerAdapter(this, lstQuot)
+        if (cat == SEASON_CATEGORY) binding.quotesViewPager.setCurrentItem(page, false)
+        else binding.quotesViewPager.currentItem = page
+        val favourites = cat == "MFAV"
+        if (lstQuot.isEmpty() && !favourites) {
+            binding.emptyFlag.setText(if (seasonRows.isEmpty()) R.string.quotes_unavailable else R.string.ny_empty_group)
+        }
+        binding.emptyFlag.visibility = if (lstQuot.isEmpty()) View.VISIBLE else View.GONE
+        binding.emptyLottie.visibility = if (lstQuot.isEmpty() && favourites) View.VISIBLE else View.GONE
+    }
+
+    private fun pagerRows(quotes: List<QuotModel>): List<QuotModel?> {
+        val lstQuot = ArrayList<QuotModel?>(quotes)
+        //adding ads in list
+        if (Ads.inBetweenQuotesNativeAdPosition > 1) {
+            for (i in 0 until lstQuot.size) {
+                if (i >= Ads.inBetweenQuotesNativeAdStartingIndex) {
+                    if (i % Ads.inBetweenQuotesNativeAdPosition == 0) {
+                        lstQuot.add(i, null)
+                    }
+                }
+            }
+        }
+        return lstQuot
+    }
+
+    private fun showSeasonBackground(position: Int) {
+        lstQuot.getOrNull(position)?.let { binding.qoutWallpaper.setImageResource(Season.background(it.wall)) }
+    }
+
+    // Restored fragments can hold a parcelled copy. Use the loaded row so edits survive refiltering.
+    internal fun seasonWish(model: QuotModel): QuotModel? {
+        if (cat != SEASON_CATEGORY) return null
+        return seasonRows.firstOrNull { it.id == model.id } ?: model
     }
 
     private suspend fun readCategory(): List<QuotModel> {
@@ -128,28 +188,50 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
         return quotes
     }
 
-    private inner class QuotesPagerAdapter(fa: FragmentActivity) : FragmentStateAdapter(fa) {
-        override fun getItemCount(): Int {
-            return lstQuot.size
-
-        }
+    private inner class QuotesPagerAdapter(
+        fa: FragmentActivity, private val pages: List<QuotModel?>
+    ) : FragmentStateAdapter(fa) {
+        override fun getItemCount() = pages.size
 
         override fun createFragment(position: Int): Fragment {
-            return FullScreenQuoteFragment.newInstance(lstQuot[position], position)
+            return FullScreenQuoteFragment.newInstance(pages[position], position)
         }
     }
 
     override fun onMisTouch(model: QuotModel?): Boolean {
-        return if (binding.quotesViewPager.currentItem == lstQuot.indexOf(model)) {
+        val index = if (cat == SEASON_CATEGORY && model != null) {
+            lstQuot.indexOfFirst { it?.id == model.id }
+        } else lstQuot.indexOf(model)
+        return if (binding.quotesViewPager.currentItem == index) {
             false
         } else {
-            binding.quotesViewPager.currentItem = lstQuot.indexOf(model)
+            binding.quotesViewPager.currentItem = index
             true
         }
     }
 
     override fun onWallChange(wall: Int) {
-        binding.qoutWallpaper.setImageResource(UtilLists.wallpapers[wall])
+        if (cat == SEASON_CATEGORY) {
+            binding.qoutWallpaper.setImageResource(Season.background(wall))
+        } else {
+            binding.qoutWallpaper.setImageResource(UtilLists.wallpapers[wall])
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (cat == SEASON_CATEGORY) {
+            outState.putString("group", selectedGroup)
+            outState.putInt("page", binding.quotesViewPager.currentItem)
+            outState.putBundle("walls", Bundle().apply {
+                for (row in seasonRows) putInt(row.id.toString(), row.wall)
+            })
+        }
+    }
+
+    override fun onDestroy() {
+        if (cat == SEASON_CATEGORY) binding.quotesViewPager.unregisterOnPageChangeCallback(seasonPageChange)
+        super.onDestroy()
     }
 
 }

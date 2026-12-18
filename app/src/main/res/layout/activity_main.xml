@@ -86,18 +86,134 @@
                 android:layout_height="0dp"
                 android:animateLayoutChanges="true">
 
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardSeason"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_124sdp"
+                    android:layout_marginHorizontal="@dimen/_10sdp"
+                    android:layout_marginTop="@dimen/_6sdp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/ny_midnight"
+                    app:cardCornerRadius="@dimen/_14sdp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintStart_toStartOf="parent">
+
+                    <androidx.constraintlayout.widget.ConstraintLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent">
+
+                        <ImageView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:scaleType="centerCrop"
+                            android:src="@drawable/ny_hero" />
+
+                        <TextView
+                            android:id="@+id/tvSeasonLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_14sdp"
+                            android:layout_marginTop="@dimen/_14sdp"
+                            android:includeFontPadding="false"
+                            android:letterSpacing="0.12"
+                            android:text="@string/ny_label"
+                            android:textColor="@color/ny_gold"
+                            android:textSize="11sp"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                        <TextView
+                            android:id="@+id/tvSeasonTitle"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_2sdp"
+                            android:ellipsize="end"
+                            android:includeFontPadding="false"
+                            android:maxLines="2"
+                            android:text="@string/ny_title"
+                            android:textColor="@color/white"
+                            android:textSize="20sp"
+                            android:textStyle="bold"
+                            app:layout_constraintStart_toStartOf="@id/tvSeasonLabel"
+                            app:layout_constraintTop_toBottomOf="@id/tvSeasonLabel"
+                            app:layout_constraintWidth_percent="0.66" />
+
+                        <TextView
+                            android:id="@+id/tvSeasonText"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/_2sdp"
+                            android:ellipsize="end"
+                            android:includeFontPadding="false"
+                            android:maxLines="2"
+                            android:text="@string/ny_text"
+                            android:textColor="#D9FFFFFF"
+                            android:textSize="12sp"
+                            app:layout_constrainedHeight="true"
+                            app:layout_constraintBottom_toTopOf="@id/tvSeasonAction"
+                            app:layout_constraintStart_toStartOf="@id/tvSeasonLabel"
+                            app:layout_constraintTop_toBottomOf="@id/tvSeasonTitle"
+                            app:layout_constraintVertical_bias="0"
+                            app:layout_constraintWidth_percent="0.66" />
+
+                        <TextView
+                            android:id="@+id/tvSeasonAction"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_14sdp"
+                            android:layout_marginBottom="@dimen/_12sdp"
+                            android:background="@drawable/bg_season_pill"
+                            android:includeFontPadding="false"
+                            android:paddingHorizontal="@dimen/_14sdp"
+                            android:paddingVertical="@dimen/_6sdp"
+                            android:text="@string/ny_action"
+                            android:textColor="#1A1300"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            app:layout_constraintBottom_toBottomOf="parent"
+                            app:layout_constraintStart_toStartOf="parent" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <HorizontalScrollView
+                    android:id="@+id/seasonGroupsScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:clipToPadding="false"
+                    android:paddingHorizontal="@dimen/_10sdp"
+                    android:scrollbars="none"
+                    android:visibility="gone"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/cardSeason">
+
+                    <LinearLayout
+                        android:id="@+id/seasonGroups"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </HorizontalScrollView>
+
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:id="@+id/clViewPager"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="@dimen/_10sdp"
-                    android:layout_marginTop="@dimen/_4sdp"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    app:layout_goneMarginTop="@dimen/_4sdp"
                     android:background="@drawable/bg_simple_btn_ripple"
                     android:backgroundTint="@color/grey_800"
                     android:elevation="@dimen/_8sdp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent">
+                    app:layout_constraintTop_toBottomOf="@id/seasonGroupsScroll">
 
                     <androidx.viewpager2.widget.ViewPager2
                         android:id="@+id/quotes_view_pager"

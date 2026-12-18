@@ -1,4 +1,21 @@
 <resources>
+    <string name="ny_label">NEW YEAR 2027</string>
+    <string name="ny_title">Happy New Year 2027</string>
+    <string name="ny_text">Wishes and quotes to share with the people you love</string>
+    <string name="ny_action">Send a wish</string>
+    <string name="ny_heading">New Year 2027</string>
+    <string name="ny_empty_group">No wishes in this group yet.</string>
+    <string name="ny_all">All</string>
+    <string name="ny_everyone">For everyone</string>
+    <string name="ny_family">Family</string>
+    <string name="ny_friends">Friends</string>
+    <string name="ny_love">Love</string>
+    <string name="ny_colleagues">Work</string>
+    <string name="ny_funny">Funny</string>
+    <string name="ny_status">Status</string>
+    <string name="ny_motivation">Motivation</string>
+    <string name="ny_resolutions">Resolutions</string>
+    <string name="ny_classic">Classic quotes</string>
     <string name="loading_quotes">Loading quotes…</string>
     <string name="quotes_unavailable">Couldn\'t load the quotes. Please close the app and open it again.</string>
     <string name="app_name">Daily Quotes</string>
