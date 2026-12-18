@@ -31,6 +31,14 @@ object UtilSharedPerefs {
         sharedPreferancesEditorVar(context).putInt("seasonSeedVersion", version).apply()
     }
 
+    fun getConfettiShown(context: Context): Boolean {
+        return sharedPreferencesVar(context).getBoolean("confettiShown2027", false)
+    }
+
+    fun setConfettiShown(context: Context, shown: Boolean) {
+        sharedPreferancesEditorVar(context).putBoolean("confettiShown2027", shown).apply()
+    }
+
     fun getShareCount(context: Context): Int {
         return sharedPreferencesVar(context).getInt("shareCount", 0)
     }

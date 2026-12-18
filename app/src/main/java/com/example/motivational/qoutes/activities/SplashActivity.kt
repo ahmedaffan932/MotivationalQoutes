@@ -2,6 +2,7 @@ package com.example.motivational.qoutes.activities
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.os.Handler
@@ -11,6 +12,7 @@ import android.view.View
 import android.view.animation.Animation
 import android.view.animation.AnimationUtils
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.os.bundleOf
 import com.example.motivational.qoutes.BuildConfig
 import com.example.motivational.qoutes.R
 import com.example.motivational.qoutes.ads.AdConsent
@@ -25,6 +27,8 @@ import com.example.motivational.qoutes.databinding.ActivitySplashBinding
 import com.example.motivational.qoutes.utils.CustomDialog
 import com.example.motivational.qoutes.utils.UtilLists
 import com.example.motivational.qoutes.utils.Misc
+import com.example.motivational.qoutes.utils.NewYearLook
+import com.example.motivational.qoutes.utils.Season
 import com.example.motivational.qoutes.utils.SystemBars
 import com.example.motivational.qoutes.utils.UtilSharedPerefs
 import com.google.android.gms.ads.interstitial.InterstitialAd
@@ -33,10 +37,12 @@ import com.google.firebase.ktx.Firebase
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
+import java.time.LocalDate
 
 @SuppressLint("CustomSplashScreen")
 class SplashActivity : AppCompatActivity() {
     private lateinit var binding: ActivitySplashBinding
+    private var newYearLookOn = false
 
     /** The native is shown, failed, or will not be requested: Start need not wait for it. */
     private var isNativeSettled = false
@@ -65,6 +71,20 @@ class SplashActivity : AppCompatActivity() {
         )
         binding.splashQuote.text = UtilLists.quoteSplash[quotOfSp]
         binding.imageView.setImageResource(UtilLists.wallSplash[quotOfSp])
+        val restoredLook = savedInstanceState?.takeIf { it.containsKey("ny_look") }?.getBoolean("ny_look")
+        newYearLookOn = restoredLook ?: NewYearLook.isOn(
+            LocalDate.now(), FirebaseRemoteConfig.getInstance().getString("ny_look")
+        )
+        if (newYearLookOn) {
+            val lines = resources.getStringArray(R.array.ny_splash_lines)
+            binding.splashQuote.text = lines[quotOfSp % lines.size]
+            binding.imageView.setImageResource(Season.background(quotOfSp))
+            binding.btnStart.backgroundTintList = ColorStateList.valueOf(getColor(R.color.ny_gold))
+            binding.tvStart.setText(R.string.ny_splash_start)
+        }
+        if (restoredLook == null) {
+            Firebase.analytics.logEvent("ny_look", bundleOf("on" to if (newYearLookOn) "yes" else "no"))
+        }
         UtilSharedPerefs.setQuote(
             this,
             if (quotOfSp >= UtilLists.quoteSplash.size - 1) 0 else quotOfSp + 1
@@ -180,6 +200,11 @@ class SplashActivity : AppCompatActivity() {
         }
     }
 
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("ny_look", newYearLookOn)
+    }
 
     private fun setupRemoteConfig() {
         val remoteConfig = FirebaseRemoteConfig.getInstance()

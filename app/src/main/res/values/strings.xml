@@ -25,6 +25,22 @@
     <string name="new_year_eve_notification_text">Pick a wish for family and friends, add their names and share it.</string>
     <string name="new_year_day_notification_title">Your first quote of 2027</string>
     <string name="ny_label">NEW YEAR 2027</string>
+    <plurals name="ny_countdown_days">
+        <item quantity="one">%d DAY TO 2027</item>
+        <item quantity="other">%d DAYS TO 2027</item>
+    </plurals>
+    <string name="ny_countdown_hours">%1$d H %2$d MIN TO 2027</string>
+    <string name="ny_countdown_minutes">%d MIN TO 2027</string>
+    <string name="ny_arrived">HAPPY NEW YEAR 2027!</string>
+    <string name="ny_splash_start">See New Year wishes</string>
+    <string-array name="ny_splash_lines">
+        <item>What made you smile in 2026? Take a little of it into 2027.</item>
+        <item>Leave a page in your new calendar for a day with an old friend.</item>
+        <item>May the first light of January find you warm and well rested.</item>
+        <item>A new year can begin quietly, with a kind word over breakfast.</item>
+        <item>Here is to another year of saving a seat for each other.</item>
+        <item>Send one kind word today. It is a good way to begin 2027.</item>
+    </string-array>
     <string name="ny_title">Happy New Year 2027</string>
     <string name="ny_text">Wishes and quotes to share with the people you love</string>
     <string name="ny_action">Send a wish</string>

@@ -11,6 +11,7 @@ import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.text.Editable
 import android.text.TextWatcher
 import android.util.Log
@@ -48,6 +49,8 @@ import com.example.motivational.qoutes.fragments.TrendingFragment
 import com.example.motivational.qoutes.interfaces.InterfaceCatClick
 import com.example.motivational.qoutes.interfaces.InterfaceUserInterfere
 import com.example.motivational.qoutes.utils.AppLinks
+import com.example.motivational.qoutes.utils.Countdown
+import com.example.motivational.qoutes.utils.CountdownState
 import com.example.motivational.qoutes.utils.NotificationScheduler
 import com.example.motivational.qoutes.utils.Season
 import com.example.motivational.qoutes.utils.SystemBars
@@ -61,7 +64,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEvent
-import java.time.LocalDate
+import java.time.LocalDateTime
 
 
 @AndroidEntryPoint
@@ -73,6 +76,9 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
     // it goes only if the wishes turn out to be missing.
     private var seasonMissing = false
     private var keyboardOpen = false
+    private var homeStarted = false
+    private val countdownHandler = Handler(Looper.getMainLooper())
+    private val countdownTick = Runnable { updateSeasonVisibility() }
     private var kerosilSpinnerHandler: Handler? = null
 
     /** One category opens per tap; reset when this screen is back in front. */
@@ -267,14 +273,50 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
 
     override fun onStart() {
         super.onStart()
+        homeStarted = true
         // The season ends on a date: look again each time the screen comes back.
         updateSeasonVisibility()
     }
 
     private fun updateSeasonVisibility() {
-        val visible = !seasonMissing && !keyboardOpen && Season.isOn(LocalDate.now())
+        countdownHandler.removeCallbacks(countdownTick)
+        val now = LocalDateTime.now()
+        val inSeason = Season.isOn(now.toLocalDate())
+        val visible = !seasonMissing && !keyboardOpen && inSeason
         binding.cardSeason.visibility = if (visible) View.VISIBLE else View.GONE
         binding.seasonGroupsScroll.visibility = binding.cardSeason.visibility
+        if (!homeStarted || !inSeason) return
+
+        val state = Countdown.state(now)
+        if (visible) {
+            val label = when (state) {
+                is CountdownState.Days -> resources.getQuantityString(
+                    R.plurals.ny_countdown_days, state.days, state.days
+                )
+                is CountdownState.Hours -> if (state.hours > 0) {
+                    getString(R.string.ny_countdown_hours, state.hours, state.minutes)
+                } else {
+                    getString(R.string.ny_countdown_minutes, state.minutes)
+                }
+                CountdownState.Arrived -> getString(R.string.ny_arrived)
+            }
+            binding.tvSeasonLabel.text = label
+            binding.tvSeasonLabel.contentDescription = label
+        }
+        if (state == CountdownState.Arrived) {
+            if (!UtilSharedPerefs.getConfettiShown(this)) {
+                binding.confettiView.play()
+                UtilSharedPerefs.setConfettiShown(this, true)
+            }
+        } else {
+            countdownHandler.postDelayed(countdownTick, Countdown.millisToNextChange(now) + 200L)
+        }
+    }
+
+    override fun onStop() {
+        homeStarted = false
+        countdownHandler.removeCallbacks(countdownTick)
+        super.onStop()
     }
 
     private fun openSeason(tag: String?) {
