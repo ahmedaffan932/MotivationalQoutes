@@ -41,6 +41,16 @@
     <!-- Drawn small at the bottom of a shared picture: the name people can search for in Play. -->
     <string name="share_mark" translatable="false">Daily Motivation Quotes</string>
     <string name="share_caption_season">More New Year wishes: %1$s</string>
+    <string name="card_add_names">Add names</string>
+    <string name="card_title">Greeting card</string>
+    <string name="card_back">Back</string>
+    <string name="card_background">Background %1$d of 16</string>
+    <string name="card_to">To (for example Mom, Ali, my team)</string>
+    <string name="card_from">From (your name)</string>
+    <string name="card_dear">Dear %1$s,</string>
+    <string name="card_signed">— %1$s</string>
+    <string name="card_share">Share card</string>
+    <string name="card_save">Save</string>
     <string name="share_caption">More quotes like this: %1$s</string>
     <string name="share_app_missing">%1$s is not installed</string>
     <string name="share_more">Share with</string>

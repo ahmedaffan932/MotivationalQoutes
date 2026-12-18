@@ -31,6 +31,14 @@ object UtilSharedPerefs {
         sharedPreferancesEditorVar(context).putInt("seasonSeedVersion", version).apply()
     }
 
+    fun getCardFrom(context: Context): String {
+        return sharedPreferencesVar(context).getString("cardFrom", "") ?: ""
+    }
+
+    fun setCardFrom(context: Context, name: String) {
+        sharedPreferancesEditorVar(context).putString("cardFrom", name).apply()
+    }
+
 
 
     fun setDate(context: Context, date: String) {

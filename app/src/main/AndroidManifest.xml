@@ -24,6 +24,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MotivationalQoutes" >
         <activity android:name=".activities.OnboardingActivity" android:exported="false" />
+        <activity android:name=".activities.CardActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".activities.FullViewActivity"
             android:exported="false" />

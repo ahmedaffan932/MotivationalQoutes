@@ -24,6 +24,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.example.motivational.qoutes.R
+import com.example.motivational.qoutes.activities.CardActivity
 import com.example.motivational.qoutes.activities.FullViewActivity
 import com.example.motivational.qoutes.database.QuotModel
 import com.example.motivational.qoutes.database.QuotViewModel
@@ -60,6 +61,7 @@ class FullScreenQuoteFragment : Fragment() {
     private lateinit var vMdl: QuotViewModel
     private lateinit var infc: InterfaceMisClick
     private var imageJob: Job? = null
+    private val cardTapGuard = TapGuard()
     private var wallpaperDialog: CustomDialog? = null
     private val requestWritePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (param1 != null && view != null) {
@@ -82,6 +84,7 @@ class FullScreenQuoteFragment : Fragment() {
     override fun onPause() {
         Log.d("logkey", "onPause: ${param1?.Popularity}")
         binding.constraintLayoutOptions.visibility = View.GONE
+        binding.btnAddNames.visibility = View.GONE
         binding.btnFullScreenClose.visibility = View.GONE
         super.onPause()
     }
@@ -184,6 +187,13 @@ class FullScreenQuoteFragment : Fragment() {
     private fun btnClicks() {
         val options = binding.bottomSheetQualities
         val sheet = BottomSheetBehavior.from(options.frameLayout)
+        binding.btnAddNames.setOnClickListener {
+            val wish = seasonQuote ?: return@setOnClickListener
+            val text = cardText ?: return@setOnClickListener
+            if (cardTapGuard.tryEnter()) {
+                startActivity(CardActivity.intent(requireContext(), text, wish.wall, wish.Tags.firstOrNull() ?: "none"))
+            }
+        }
         binding.btnFullScreenClose.setOnClickListener {
         }
         binding.btnSpk.setOnClickListener {
@@ -354,6 +364,7 @@ class FullScreenQuoteFragment : Fragment() {
 
     private fun updateUi() {
         binding.constraintLayoutOptions.visibility = View.VISIBLE
+        binding.btnAddNames.visibility = if (seasonQuote != null) View.VISIBLE else View.GONE
 //        binding.btnFullScreenClose.visibility = View.VISIBLE
         if ((seasonQuote ?: param1)?.isFav == 1) {
             binding.btnFav.setImageDrawable(
@@ -390,6 +401,7 @@ class FullScreenQuoteFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        cardTapGuard.reset()
         seasonQuote?.let { binding.quotLayout.qoutWallpaper.setImageResource(Season.background(it.wall)) }
         updateUi()
     }

@@ -33,6 +33,27 @@
             android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent" />
 
+        <androidx.appcompat.widget.AppCompatButton
+            android:id="@+id/btnAddNames"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/_8sdp"
+            android:background="@drawable/bg_card_add_names"
+            android:fontFamily="@font/raleway"
+            android:minHeight="48dp"
+            android:paddingHorizontal="@dimen/_14sdp"
+            android:paddingVertical="@dimen/_7sdp"
+            android:text="@string/card_add_names"
+            android:textAllCaps="false"
+            android:textColor="#1A1300"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            app:backgroundTint="@null"
+            app:layout_constraintBottom_toTopOf="@id/constraintLayoutOptions"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/constraintLayoutOptions"
             android:layout_width="match_parent"
