@@ -44,7 +44,6 @@ import com.example.motivational.qoutes.database.QuoteImport
 import com.example.motivational.qoutes.database.SEASON_CATEGORY
 import com.example.motivational.qoutes.databinding.ActivityMainBinding
 import com.example.motivational.qoutes.databinding.DialogExitBinding
-import com.example.motivational.qoutes.databinding.DialogRateBinding
 import com.example.motivational.qoutes.fragments.TrendingFragment
 import com.example.motivational.qoutes.interfaces.InterfaceCatClick
 import com.example.motivational.qoutes.interfaces.InterfaceUserInterfere
@@ -55,7 +54,6 @@ import com.example.motivational.qoutes.utils.SystemBars
 import com.example.motivational.qoutes.utils.TapGuard
 import com.example.motivational.qoutes.utils.UtilLists
 import com.example.motivational.qoutes.utils.UtilSharedPerefs
-import com.example.motivational.qoutes.utils.Misc
 import com.google.android.material.tabs.TabLayoutMediator
 import com.google.firebase.analytics.ktx.analytics
 import com.google.firebase.ktx.Firebase
@@ -224,26 +222,7 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
 
         binding.btnRateUs.setOnClickListener {
             binding.drawerLayout.closeDrawers()
-            val alert = Dialog(this)
-            val customLayoutBinding =
-                DialogRateBinding.bind(layoutInflater.inflate(R.layout.dialog_rate, null))
-            alert.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            alert.requestWindowFeature(Window.FEATURE_NO_TITLE)
-            alert.setCancelable(true)
-            alert.setCanceledOnTouchOutside(true)
-            alert.setContentView(customLayoutBinding.root)
-            alert.show()
-            customLayoutBinding.btnNotNow.setOnClickListener {
-                alert.dismiss()
-            }
-            customLayoutBinding.btnThumbDown.setOnClickListener {
-                alert.dismiss()
-                Misc.showSnackBar(binding.root, "Thank you for your rating!")
-            }
-            customLayoutBinding.btnThumbUp.setOnClickListener {
-                alert.dismiss()
-                goToStore()
-            }
+            goToStore()
         }
 
         binding.btnCloseMenu.setOnClickListener {

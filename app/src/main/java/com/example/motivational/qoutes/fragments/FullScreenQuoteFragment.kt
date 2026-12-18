@@ -285,7 +285,10 @@ class FullScreenQuoteFragment : Fragment() {
         try {
             val uri = ShareImage.write(app, marked(bitmap))
             val host = activity ?: return@withCard
-            if (ShareImage.send(host, uri, caption, target)) logShare(target.key, shareSeason)
+            if (ShareImage.send(host, uri, caption, target)) {
+                ReviewPrompt.recordShare(app)
+                logShare(target.key, shareSeason)
+            }
         } catch (e: IOException) {
             Log.e("ShareImage", "Cannot write share image", e)
             showToast(R.string.share_failed)

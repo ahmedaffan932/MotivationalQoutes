@@ -31,6 +31,23 @@ object UtilSharedPerefs {
         sharedPreferancesEditorVar(context).putInt("seasonSeedVersion", version).apply()
     }
 
+    fun getShareCount(context: Context): Int {
+        return sharedPreferencesVar(context).getInt("shareCount", 0)
+    }
+
+    fun setShareCount(context: Context, count: Int) {
+        sharedPreferancesEditorVar(context).putInt("shareCount", count).apply()
+    }
+
+    // Remember "always" across both sides of the New Year season.
+    fun getReviewAskedIn(context: Context, period: String): String? {
+        return sharedPreferencesVar(context).getString("reviewAskedIn_$period", null)
+    }
+
+    fun setReviewAskedIn(context: Context, period: String, askedIn: String? = period) {
+        sharedPreferancesEditorVar(context).putString("reviewAskedIn_$period", askedIn).apply()
+    }
+
     fun getCardFrom(context: Context): String {
         return sharedPreferencesVar(context).getString("cardFrom", "") ?: ""
     }

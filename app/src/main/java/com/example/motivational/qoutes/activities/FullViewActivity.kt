@@ -24,6 +24,7 @@ import com.example.motivational.qoutes.interfaces.InterfaceMisClick
 import com.example.motivational.qoutes.utils.CustomDialog
 import com.example.motivational.qoutes.utils.UtilLists
 import com.example.motivational.qoutes.utils.Misc
+import com.example.motivational.qoutes.utils.ReviewPrompt
 import com.example.motivational.qoutes.utils.Season
 import com.example.motivational.qoutes.utils.SystemBars
 import com.example.motivational.qoutes.utils.UtilSharedPerefs
@@ -231,6 +232,11 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
 
     override fun onWallChange(wall: Int) {
         binding.qoutWallpaper.setImageResource(UtilLists.wallpapers[wall])
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ReviewPrompt.onReturn(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

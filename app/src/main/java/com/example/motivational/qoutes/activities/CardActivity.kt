@@ -35,6 +35,7 @@ import com.example.motivational.qoutes.R
 import com.example.motivational.qoutes.databinding.ActivityCardBinding
 import com.example.motivational.qoutes.databinding.ItemCardBackgroundBinding
 import com.example.motivational.qoutes.utils.GreetingCard
+import com.example.motivational.qoutes.utils.ReviewPrompt
 import com.example.motivational.qoutes.utils.Season
 import com.example.motivational.qoutes.utils.ShareImage
 import com.example.motivational.qoutes.utils.ShareTarget
@@ -160,6 +161,11 @@ class CardActivity : AppCompatActivity() {
         binding.cardSignature.isVisible = lines.signature != null
     }
 
+    override fun onResume() {
+        super.onResume()
+        ReviewPrompt.onReturn(this)
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt("wall", wall)
@@ -213,7 +219,10 @@ class CardActivity : AppCompatActivity() {
         val caption = getString(R.string.share_caption_season, ShareText.link(packageName, ShareText.campaign(true)))
         try {
             val uri = ShareImage.write(applicationContext, marked)
-            if (ShareImage.send(this, uri, caption, ShareTarget.MORE)) onSuccess()
+            if (ShareImage.send(this, uri, caption, ShareTarget.MORE)) {
+                ReviewPrompt.recordShare(applicationContext)
+                onSuccess()
+            }
         } catch (e: IOException) {
             Log.e("ShareImage", "Cannot write share image", e)
             showToast(R.string.share_failed)

@@ -1,20 +1,13 @@
 package com.example.motivational.qoutes.activities
 
-import android.app.Dialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import android.view.Window
-import android.widget.Toast
 import com.example.motivational.qoutes.R
 import com.example.motivational.qoutes.databinding.ActivitySettingsBinding
-import com.example.motivational.qoutes.databinding.DialogRateBinding
 import com.example.motivational.qoutes.utils.AppLinks
-import com.example.motivational.qoutes.utils.Misc
 import com.example.motivational.qoutes.utils.SystemBars
 
 class SettingsActivity : AppCompatActivity() {
@@ -56,31 +49,12 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         binding.btnRateUs.setOnClickListener {
-            val alert = Dialog(this)
-            val customLayoutBinding =
-                DialogRateBinding.bind(layoutInflater.inflate(R.layout.dialog_rate, null))
-            alert.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            alert.requestWindowFeature(Window.FEATURE_NO_TITLE)
-            alert.setCancelable(true)
-            alert.setCanceledOnTouchOutside(true)
-            alert.setContentView(customLayoutBinding.root)
-            alert.show()
-            customLayoutBinding.btnNotNow.setOnClickListener {
-                alert.dismiss()
-            }
-            customLayoutBinding.btnThumbDown.setOnClickListener {
-                alert.dismiss()
-                Misc.showSnackBar(binding.root, "Thank you for your rating!")
-            }
-            customLayoutBinding.btnThumbUp.setOnClickListener {
-                alert.dismiss()
-                goToStrore()
-            }
+            goToStore()
         }
     }
 
 
-    private fun goToStrore() {
+    private fun goToStore() {
         val uri =
             Uri.parse("market://details?id=" + applicationContext.packageName)
         val goToMarket = Intent(Intent.ACTION_VIEW, uri)
