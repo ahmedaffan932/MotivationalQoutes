@@ -117,14 +117,6 @@ object UtilSharedPerefs {
         sharedPreferancesEditorVar(context).putBoolean("notificationAsked", asked).apply()
     }
 
-    fun getDailyAt(context: Context): Long {
-        return sharedPreferencesVar(context).getLong("dailyAt", 0L)
-    }
-
-    fun setDailyAt(context: Context, at: Long) {
-        sharedPreferancesEditorVar(context).putLong("dailyAt", at).apply()
-    }
-
     fun getRemindersDeclined(context: Context): Boolean {
         return sharedPreferencesVar(context).getBoolean("remindersDeclined", false)
     }

@@ -34,13 +34,13 @@ object NotificationScheduler {
             return
         }
 
-        val keep = !replaceDaily &&
-            ReminderPlan.keepDaily(UtilSharedPerefs.getDailyAt(app), now.toInstant().toEpochMilli()) &&
-            existingPendingIntent(app, Reminder.DAILY) != null
-        if (!keep) {
-            val at = ReminderPlan.nextDaily(now).toInstant().toEpochMilli()
-            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pendingIntent(app, Reminder.DAILY))
-            UtilSharedPerefs.setDailyAt(app, at)
+        // The daily PendingIntent is one-shot: Android drops it once the alarm is delivered, so
+        // while it exists today's quote is still to come (even if Android is running late).
+        if (replaceDaily || existingPendingIntent(app, Reminder.DAILY) == null) {
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP, ReminderPlan.nextDaily(now).toInstant().toEpochMilli(),
+                pendingIntent(app, Reminder.DAILY)
+            )
         }
         for ((reminder, time) in ReminderPlan.newYear(now)) {
             alarmManager.setAndAllowWhileIdle(
@@ -59,14 +59,19 @@ object NotificationScheduler {
     private fun existingPendingIntent(context: Context, reminder: Reminder): PendingIntent? {
         return PendingIntent.getBroadcast(
             context, reminder.requestCode, reminderIntent(context, reminder),
-            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_NO_CREATE or identityFlags(reminder)
         )
     }
+
+    /** Part of a PendingIntent's identity: lookups, cancels and alarms must all use the same. */
+    private fun identityFlags(reminder: Reminder): Int =
+        if (reminder == Reminder.DAILY) PendingIntent.FLAG_ONE_SHOT or PendingIntent.FLAG_IMMUTABLE
+        else PendingIntent.FLAG_IMMUTABLE
 
     private fun pendingIntent(context: Context, reminder: Reminder): PendingIntent {
         return PendingIntent.getBroadcast(
             context, reminder.requestCode, reminderIntent(context, reminder),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or identityFlags(reminder)
         )
     }
 }

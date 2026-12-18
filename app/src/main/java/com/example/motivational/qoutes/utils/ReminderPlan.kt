@@ -14,16 +14,6 @@ object ReminderPlan {
 
     fun remindersOff(sdk: Int, declined: Boolean): Boolean = sdk < 33 && declined
 
-    /** How late Android may still deliver a daily alarm before it counts as lost. */
-    const val DAILY_GRACE_MILLIS = 3L * 60 * 60 * 1000
-
-    /**
-     * Whether a daily alarm set for [dailyAt] can be left alone at [now] (both epoch millis): it is
-     * still ahead, or only a little late. A PendingIntent outlives its fired alarm, so it alone
-     * cannot tell.
-     */
-    fun keepDaily(dailyAt: Long, now: Long): Boolean = dailyAt > 0 && now < dailyAt + DAILY_GRACE_MILLIS
-
     fun nextDaily(now: ZonedDateTime): ZonedDateTime {
         val today = now.toLocalDate()
         val morning = today.atTime(DAILY_HOUR, 0).atZone(now.zone)

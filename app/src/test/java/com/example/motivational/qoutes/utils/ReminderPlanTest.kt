@@ -19,16 +19,6 @@ class ReminderPlanTest {
     }
 
     @Test
-    fun aDailyAlarmIsKeptUntilItIsThreeHoursLate() {
-        val at = karachi("2026-12-20T09:00").toInstant().toEpochMilli()
-        val hour = 60L * 60 * 1000
-        assertTrue(ReminderPlan.keepDaily(at, at - 5 * hour))
-        assertTrue(ReminderPlan.keepDaily(at, at + 3 * hour - 1))
-        assertFalse(ReminderPlan.keepDaily(at, at + 3 * hour))
-        assertFalse(ReminderPlan.keepDaily(0L, at))
-    }
-
-    @Test
     fun dailyUsesTheNextLocalNine() {
         val today = karachi("2026-12-20T09:00")
         val tomorrow = karachi("2026-12-21T09:00")
