@@ -23,8 +23,6 @@ import com.example.motivational.qoutes.databinding.ActivitySplashBinding
 import com.example.motivational.qoutes.utils.CustomDialog
 import com.example.motivational.qoutes.utils.UtilLists
 import com.example.motivational.qoutes.utils.Misc
-import com.example.motivational.qoutes.utils.Misc.setupRoomDb
-import com.example.motivational.qoutes.utils.Misc.unZipFolder
 import com.example.motivational.qoutes.utils.SystemBars
 import com.example.motivational.qoutes.utils.UtilSharedPerefs
 import com.google.android.gms.ads.interstitial.InterstitialAd
@@ -71,8 +69,6 @@ class SplashActivity : AppCompatActivity() {
         SystemBars.sizeToNavigationBar(binding.navigationBarSpace, sides = binding.root)
         supportActionBar?.hide()
         setupRemoteConfig()
-        unZipFolder()
-        setupRoomDb(application)
 
         if (intent.getStringExtra("quote") != null) {
             val myLoader: CustomDialog = Misc.showProgressD(this)

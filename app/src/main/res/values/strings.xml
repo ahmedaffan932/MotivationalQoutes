@@ -1,4 +1,6 @@
 <resources>
+    <string name="loading_quotes">Loading quotes…</string>
+    <string name="quotes_unavailable">Couldn\'t load the quotes. Please close the app and open it again.</string>
     <string name="app_name">Daily Quotes</string>
     <string name="shared_pref_name">Shared Perefrence Quotes</string>
     <!-- TODO: Remove or change this placeholder text -->

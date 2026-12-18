@@ -23,6 +23,14 @@ object UtilSharedPerefs {
         return sharedPreferencesVar(context).getString("storedDateKey", "") ?: ""
     }
 
+    fun getSeedVersion(context: Context): Int {
+        return sharedPreferencesVar(context).getInt("seasonSeedVersion", 0)
+    }
+
+    fun setSeedVersion(context: Context, version: Int) {
+        sharedPreferancesEditorVar(context).putInt("seasonSeedVersion", version).apply()
+    }
+
 
 
     fun setDate(context: Context, date: String) {

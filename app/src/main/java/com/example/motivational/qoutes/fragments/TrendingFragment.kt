@@ -6,13 +6,17 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.example.motivational.qoutes.activities.FullViewActivity
 import com.example.motivational.qoutes.activities.MainActivity
 import com.example.motivational.qoutes.database.QuotModel
+import com.example.motivational.qoutes.database.QuoteImport
 import com.example.motivational.qoutes.databinding.FragmentTrendingBinding
 import com.example.motivational.qoutes.interfaces.InterfaceUserInterfere
 import com.example.motivational.qoutes.utils.UtilLists
-import com.example.motivational.qoutes.utils.UtilSharedPerefs
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 private const val ARG_PARAM1 = "param1"
 
@@ -43,20 +47,20 @@ class TrendingFragment : Fragment() {
             return@setOnTouchListener false
         }
 
-        binding.quotLayout.qoutData.text = param1?.Quote
-        binding.quotLayout.qoutWallpaper.setImageResource(UtilLists.wallpapers[param1!!.wall])
-        binding.root.setOnClickListener {
-            startActivity(
-                Intent(
-                    requireActivity(),
-                    FullViewActivity::class.java
-                ).putExtra("cat", "")
-            )
-
-        }
-
-
         return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        viewLifecycleOwner.lifecycleScope.launch {
+            QuoteImport.state.flowWithLifecycle(viewLifecycleOwner.lifecycle).first { it.mainReady }
+            val quote = param1 ?: return@launch
+            binding.quotLayout.qoutData.text = quote.Quote
+            binding.quotLayout.qoutWallpaper.setImageResource(UtilLists.wallpapers[quote.wall])
+            binding.root.setOnClickListener {
+                startActivity(Intent(requireActivity(), FullViewActivity::class.java).putExtra("cat", ""))
+            }
+        }
     }
 
     companion object {

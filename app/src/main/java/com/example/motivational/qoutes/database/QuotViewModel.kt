@@ -17,15 +17,6 @@ class QuotViewModel(application: Application) : AndroidViewModel(application)  {
         readAllData = repository.readAllData
     }
 
-    suspend fun getAllCats() :List<String> {
-        return repository.getAllCats()
-    }
-
-    fun insertUsers(users: List<QuotModel>){
-        CoroutineScope(Dispatchers.IO).launch {
-            repository.insertUsers(users)
-        }
-    }
     suspend fun updateQoute(qoute: QuotModel){
         CoroutineScope(Dispatchers.IO).launch {
             repository.updateQoute(qoute)

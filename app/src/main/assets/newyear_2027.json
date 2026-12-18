@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "items": [
+    {"id":-1,"Quote":"May our table always have room for one more chair and one more story this year.","Author":"","Tags":["family"],"Popularity":300.0,"Category":"new year","wall":0},
+    {"id":-2,"Quote":"Here is to another year of walks that get longer because we still have things to tell each other.","Author":"","Tags":["friends"],"Popularity":299.0,"Category":"new year","wall":1},
+    {"id":-3,"Quote":"My wish for January is simple: your cold hand in my pocket on the walk home.","Author":"","Tags":["love"],"Popularity":298.0,"Category":"new year","wall":2},
+    {"id":-4,"Quote":"May the new year bring a project we are proud to sign together and a proper lunch break to celebrate it.","Author":"","Tags":["colleagues"],"Popularity":297.0,"Category":"new year","wall":3},
+    {"id":-5,"Quote":"May the first pancake of the year look enough like a pancake to count.","Author":"","Tags":["funny"],"Popularity":296.0,"Category":"new year","wall":4},
+    {"id":-6,"Quote":"Starting this year with a clean mug and a whole page left to write.","Author":"","Tags":["status"],"Popularity":295.0,"Category":"new year","wall":5},
+    {"id":-7,"Quote":"May you find the nerve this year to send the letter that has lived in your drafts since June.","Author":"","Tags":["motivation"],"Popularity":294.0,"Category":"new year","wall":6},
+    {"id":-8,"Quote":"Choose a promise small enough to keep on a rainy Tuesday. I hope you get fifty chances to keep it.","Author":"","Tags":["resolutions"],"Popularity":293.0,"Category":"new year","wall":7},
+    {"id":-9,"Quote":"When the last bell fades, may a familiar voice be the first sound of your new year.","Author":"","Tags":["classic"],"Popularity":292.0,"Category":"new year","wall":8},
+    {"id":-10,"Quote":"Happy New Year 2027! May this year bring you good health, steady happiness and people who make every day lighter.","Author":"","Tags":["everyone"],"Popularity":301.0,"Category":"new year","wall":9}
+  ]
+}

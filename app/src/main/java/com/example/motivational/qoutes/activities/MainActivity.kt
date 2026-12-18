@@ -26,6 +26,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.GravityCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.flowWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import com.example.motivational.qoutes.R
@@ -37,6 +39,8 @@ import com.example.motivational.qoutes.ads.InterstitialCallBack
 import com.example.motivational.qoutes.database.Category
 import com.example.motivational.qoutes.database.QuotModel
 import com.example.motivational.qoutes.database.QuotViewModel
+import com.example.motivational.qoutes.database.QuoteImport
+import com.example.motivational.qoutes.database.SEASON_CATEGORY
 import com.example.motivational.qoutes.databinding.ActivityMainBinding
 import com.example.motivational.qoutes.databinding.DialogExitBinding
 import com.example.motivational.qoutes.databinding.DialogRateBinding
@@ -51,8 +55,7 @@ import com.example.motivational.qoutes.utils.UtilLists
 import com.example.motivational.qoutes.utils.Misc
 import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import net.yslibrary.android.keyboardvisibilityevent.KeyboardVisibilityEvent
 
@@ -62,6 +65,7 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
     private lateinit var binding: ActivityMainBinding
     private lateinit var vMdl: QuotViewModel
     private var arrListTrendingKerosil = ArrayList<QuotModel>()
+    private var showSeasonCategory = false
     private var kerosilSpinnerHandler: Handler? = null
 
     /** One category opens per tap; reset when this screen is back in front. */
@@ -140,24 +144,28 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
 
         vMdl = QuotViewModel(application)
 
+        // After a failed import this tries again; otherwise it does nothing.
+        QuoteImport.start(this)
         //initialize kerosil list
-        arrListTrendingKerosil.clear()
-        CoroutineScope(Dispatchers.IO).launch {
+        if (!QuoteImport.state.value.mainReady) binding.quotesViewPager.visibility = View.GONE
+        lifecycleScope.launch {
+            QuoteImport.state.flowWithLifecycle(lifecycle).first { state ->
+                val showSeason = state.seedReady && !state.mainReady && vMdl.readByCat(SEASON_CATEGORY).isNotEmpty()
+                if (showSeason != showSeasonCategory) {
+                    showSeasonCategory = showSeason
+                    setCategoriesRecyclerView(binding.etSearch.text.toString())
+                }
+                state.mainReady
+            }
             val trndLst = vMdl.readByCat("")
-            for (i in 0 until minOf(6, trndLst.size)) {
-                arrListTrendingKerosil.add(trndLst[i])
-            }
-
-            runOnUiThread {
-                binding.quotesViewPager.visibility =
-                    if (trndLst.isNotEmpty()) View.VISIBLE else View.GONE
-                binding.quotesViewPager.adapter = QuotesPagerAdapter(this@MainActivity)
-                TabLayoutMediator(
-                    binding.tabLayoutOnBoardingScreen,
-                    binding.quotesViewPager
-                ) { tab, position ->
-                }.attach()
-            }
+            arrListTrendingKerosil.addAll(trndLst.take(6))
+            binding.quotesViewPager.visibility =
+                if (trndLst.isNotEmpty()) View.VISIBLE else View.GONE
+            binding.quotesViewPager.adapter = QuotesPagerAdapter(this@MainActivity)
+            TabLayoutMediator(
+                binding.tabLayoutOnBoardingScreen,
+                binding.quotesViewPager
+            ) { _, _ -> }.attach()
         }
 
         binding.btnMenu.setOnClickListener {
@@ -365,6 +373,9 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
 
     private fun setCategoriesRecyclerView(search: String = "") {
         val arrCategories = ArrayList<Category>()
+        if (showSeasonCategory && SEASON_CATEGORY.contains(search)) {
+            arrCategories.add(Category(SEASON_CATEGORY, UtilLists.wallpapers.first()))
+        }
         for (i in 0 until UtilLists.cats.size) {
             if (UtilLists.cats[i].contains(search)) {
                 arrCategories.add(Category(UtilLists.cats[i], UtilLists.catWallpapers[i]))

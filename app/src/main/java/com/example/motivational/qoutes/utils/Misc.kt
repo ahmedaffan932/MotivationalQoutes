@@ -1,6 +1,5 @@
 package com.example.motivational.qoutes.utils
 
-import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ContentValues
@@ -22,19 +21,11 @@ import androidx.core.content.FileProvider
 import com.example.motivational.qoutes.BuildConfig
 import com.example.motivational.qoutes.R
 import com.example.motivational.qoutes.database.QuotModel
-import com.example.motivational.qoutes.database.QuotViewModel
 import com.google.android.material.snackbar.Snackbar
-import com.google.gson.Gson
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
-import java.io.IOException
 import java.io.OutputStream
 import java.util.Objects
-import java.util.zip.ZipEntry
-import java.util.zip.ZipInputStream
 
 
 object Misc {
@@ -65,84 +56,6 @@ object Misc {
         return customDialog
     }
 
-    fun Context.unZipFolder() {
-        val outputDirectory = filesDir.absolutePath
-        if (!File(outputDirectory, "quotes.json").exists()) {
-            val zipFileName = "archive.zip"
-            Log.d("logKey", "PTH: $outputDirectory")
-            unzipFromAssets(this, zipFileName, outputDirectory)
-        }
-    }
-    fun Context.setupRoomDb(application:Application) {
-        CoroutineScope(Dispatchers.IO).launch {
-            if (QuotViewModel(application).getAllCats().isEmpty()) {
-                val gson = Gson()
-                val quotsJson = readJsonFromFile(filesDir.absolutePath + "/quotes.json")
-                val quots = gson.fromJson(quotsJson, Array<QuotModel>::class.java).toList()
-                QuotViewModel(application).insertUsers(quots)
-                Log.d("logkey", "SZ: ${quots.size}")
-            }
-        }
-    }
-
-    private fun unzipFromAssets(context: Context, zipFileName: String, outputDirectory: String) {
-        try {
-            val inputStream = context.assets.open(zipFileName)
-            val zipInputStream = ZipInputStream(inputStream)
-            var zipEntry: ZipEntry?
-
-            val buffer = ByteArray(1024)
-            var count: Int
-
-            while (zipInputStream.nextEntry.also { zipEntry = it } != null) {
-                val fileName = zipEntry?.name
-                val outputFile = File(outputDirectory, fileName)
-
-                if (zipEntry?.isDirectory == true) {
-                    // Create the directory if it doesn't exist
-                    outputFile.mkdirs()
-                } else {
-                    // Create any necessary parent directories for the file
-                    outputFile.parentFile?.mkdirs()
-
-                    // Extract the file
-                    val fileOutputStream = FileOutputStream(outputFile)
-                    while (zipInputStream.read(buffer).also { count = it } != -1) {
-                        fileOutputStream.write(buffer, 0, count)
-                    }
-                    fileOutputStream.close()
-                }
-
-                zipInputStream.closeEntry()
-            }
-
-            zipInputStream.close()
-        } catch (e: IOException) {
-            e.printStackTrace()
-        }
-    }
-    fun readJsonFromFile(filePath: String): String? {
-        val file = File(filePath)
-        if (!file.exists()) {
-            // File doesn't exist
-            return null
-        }
-
-        val bufferSize = 4096 // Adjust the buffer size according to your needs
-        val reader = file.bufferedReader(Charsets.UTF_8)
-        val stringBuilder = StringBuilder()
-        val buffer = CharArray(bufferSize)
-        var charsRead: Int
-
-        try {
-            while (reader.read(buffer).also { charsRead = it } != -1) {
-                stringBuilder.append(buffer, 0, charsRead)
-            }
-            return stringBuilder.toString()
-        } finally {
-            reader.close()
-        }
-    }
     fun copyToClip(context:Context, text:String){
         clipboard=context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         clip =ClipData.newPlainText("Qoutes", text)
