@@ -354,10 +354,10 @@ def bg07(rng):   # teal night, silver fireworks
     return a
 
 
-def bg08(rng):   # royal blue, big outlined 2027 at the top
+def bg08(rng):   # royal blue, big outlined 2027 near the top, below the screen's heading and groups
     a = gradient([(0, '#081a52'), (0.5, '#0b2468'), (1, '#07143f')])
     a += radial(0.5, 0.16, 0.8, (60, 110, 255), 0.35)
-    a += text_layer('2027', 0.150, 0.300, PALE_GOLD, 1.0, outline=True, tracking=0.03)
+    a += text_layer('2027', 0.245, 0.230, PALE_GOLD, 1.0, outline=True, tracking=0.03)
     a += stars_layer(rng, 180, PALE_GOLD, sparkles=18) * calm_mask(0.30, 0.72, 0.15)
     a += bokeh_layer(rng, 30, [GOLD, SILVER], y_range=(0.80, 1.02), strength=(0.08, 0.24)) * calm_mask()
     return a
@@ -388,11 +388,11 @@ def bg11(rng):   # indigo, string lights
     return a
 
 
-def bg12(rng):   # black and gold glitter, 2027 at the bottom
+def bg12(rng):   # black and gold glitter, 2027 near the bottom, above the screen's buttons and the mark
     a = gradient([(0, '#0c0a06'), (0.5, '#121008'), (1, '#0a0805')])
     a += glitter_layer(rng, 2600, [GOLD, PALE_GOLD, (230, 170, 70)], [(0.0, 0.27)])
     a += glitter_layer(rng, 900, [GOLD, PALE_GOLD], [(1.0, 0.86)])
-    a += text_layer('2027', 0.845, 0.215, GOLD, 1.0, tracking=0.06)
+    a += text_layer('2027', 0.800, 0.190, GOLD, 1.0, tracking=0.06)
     return a
 
 
@@ -423,7 +423,7 @@ def bg15(rng):   # dark teal, confetti in colours
 
 def bg16(rng):   # plum to rose, soft bokeh and a quiet 2027
     a = gradient([(0, '#24103a'), (0.5, '#3d1648'), (1, '#5c1e4a')])
-    a += text_layer('2027', 0.885, 0.200, (255, 215, 225), 0.85, outline=True, tracking=0.05)
+    a += text_layer('2027', 0.800, 0.180, (255, 215, 225), 0.85, outline=True, tracking=0.05)
     a += bokeh_layer(rng, 44, [(255, 190, 215), PALE_GOLD, VIOLET], y_range=(0.0, 0.28), strength=(0.08, 0.26)) * calm_mask()
     a += stars_layer(rng, 90, (255, 225, 235), sparkles=14) * calm_mask(0.3, 0.7, 0.2)
     return a

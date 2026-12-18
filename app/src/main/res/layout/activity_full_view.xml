@@ -92,6 +92,14 @@
         app:layout_constraintBottom_toTopOf="@+id/clAd"
         app:layout_constraintTop_toBottomOf="@id/bannerTop" />
 
+    <View
+        android:id="@+id/seasonTopShade"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/_110sdp"
+        android:background="@drawable/bg_season_shade_top"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/bannerTop" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/clAd"
         android:layout_width="match_parent"

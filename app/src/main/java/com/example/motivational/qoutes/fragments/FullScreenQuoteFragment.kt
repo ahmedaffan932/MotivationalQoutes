@@ -32,6 +32,7 @@ import com.example.motivational.qoutes.interfaces.InterfaceMisClick
 import com.example.motivational.qoutes.utils.*
 import com.example.motivational.qoutes.utils.Misc.wallpaperInt
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.firebase.analytics.ktx.analytics
 import com.google.firebase.ktx.Firebase
 import kotlinx.coroutines.CoroutineScope
@@ -138,7 +139,10 @@ class FullScreenQuoteFragment : Fragment() {
         if (wish != null) {
             // Each wish has its own background, so it stays in the page and moves with the swipe.
             binding.quotLayout.qoutWallpaper.visibility = View.VISIBLE
+            // Square corners: a shared wish fills its picture to the edges.
+            binding.quotLayout.qoutWallpaper.shapeAppearanceModel = ShapeAppearanceModel()
             binding.quotLayout.qoutWallpaper.setImageResource(Season.background(wish.wall))
+            binding.seasonBottomShade.visibility = View.VISIBLE
         } else {
             binding.quotLayout.qoutWallpaper.setImageResource(UtilLists.wallpapers[wallpaperInt])
         }

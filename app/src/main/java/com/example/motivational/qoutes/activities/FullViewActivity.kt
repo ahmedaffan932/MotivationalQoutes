@@ -4,6 +4,7 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup
 import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
@@ -108,6 +109,11 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
                     for (row in seasonRows) row.wall = walls.getInt(row.id.toString(), row.wall)
                 }
                 binding.seasonGroupsScroll.visibility = View.VISIBLE
+                binding.seasonTopShade.visibility = View.VISIBLE
+                // A wish brings its own background: let the page run to the bottom edge, so no strip of the
+                // screen's wallpaper shows under it.
+                (binding.quotesViewPager.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin = 0
+                binding.quotesViewPager.requestLayout()
                 Season.fillGroups(binding.seasonGroups, Season.groups, selectedGroup) { tag ->
                     selectedGroup = tag
                     Season.selectGroup(binding.seasonGroups, tag)
