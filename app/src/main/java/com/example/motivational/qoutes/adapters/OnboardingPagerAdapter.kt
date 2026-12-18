@@ -65,7 +65,7 @@ internal class OnboardingPagerAdapter(
         private val advance = Runnable { nextBackground() }
 
         init {
-            SystemBars.padToBars(binding.pageContent)
+            SystemBars.padToBars(binding.pageScroll)
             ViewCompat.setAccessibilityHeading(binding.pageTitle, true)
         }
 

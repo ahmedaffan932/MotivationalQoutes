@@ -33,19 +33,18 @@
         android:importantForAccessibility="no"
         app:layout_constraintBottom_toBottomOf="parent" />
 
-    <FrameLayout
-        android:id="@+id/pageContent"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
         <ScrollView
             android:id="@+id/pageScroll"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:layout_marginTop="48dp"
             android:layout_marginBottom="@dimen/onboarding_text_bottom"
             android:fillViewport="true"
-            android:scrollbars="none">
+            android:scrollbars="none"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
 
             <LinearLayout
                 android:id="@+id/pageText"
@@ -110,5 +109,4 @@
 
             </LinearLayout>
         </ScrollView>
-    </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
