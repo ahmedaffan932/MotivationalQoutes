@@ -85,6 +85,13 @@ class QuoteImportDbTest {
     }
 
     @Test
+    fun secondImportAfterAnotherOneFinishedAddsNothing() = runTest {
+        QuoteImport.importMain(db, "[$mainRow,$mainRow]".byteInputStream())
+        QuoteImport.importMain(db, "[$mainRow,$mainRow]".byteInputStream())
+        assertEquals(2, dao.countMain(SEASON_CATEGORY))
+    }
+
+    @Test
     fun brokenMainStreamRollsBackCompletedBatchesAndKeepsSeed() = runTest {
         val broken = List(501) { mainRow }.joinToString(prefix = "[", postfix = "")
         QuoteImport.applySeed(db, 0, seed)

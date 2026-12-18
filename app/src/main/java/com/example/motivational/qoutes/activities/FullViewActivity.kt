@@ -94,6 +94,12 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
             favourites -> "Favourite"
             else -> cat.toUpperCase()
         }
+        if (seasonMode || favourites) {
+            // A wish brings its own background: let the page run to the bottom edge, so no strip of the
+            // screen's wallpaper shows under it. (The banner container below is never filled.)
+            (binding.quotesViewPager.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin = 0
+            binding.quotesViewPager.requestLayout()
+        }
         if (seasonMode) {
             val tag = (savedInstanceState ?: intent.extras)?.getString("group")
             selectedGroup = Season.groups.firstOrNull { it.tag == tag }?.tag
@@ -110,10 +116,6 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
                 }
                 binding.seasonGroupsScroll.visibility = View.VISIBLE
                 binding.seasonTopShade.visibility = View.VISIBLE
-                // A wish brings its own background: let the page run to the bottom edge, so no strip of the
-                // screen's wallpaper shows under it.
-                (binding.quotesViewPager.layoutParams as ViewGroup.MarginLayoutParams).bottomMargin = 0
-                binding.quotesViewPager.requestLayout()
                 Season.fillGroups(binding.seasonGroups, Season.groups, selectedGroup) { tag ->
                     selectedGroup = tag
                     Season.selectGroup(binding.seasonGroups, tag)
@@ -172,9 +174,16 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
     }
 
     // Restored fragments can hold a parcelled copy. Use the loaded row so edits survive refiltering.
-    internal fun seasonWish(model: QuotModel): QuotModel? {
-        if (cat != SEASON_CATEGORY) return null
-        return seasonRows.firstOrNull { it.id == model.id } ?: model
+    // In Favourites a saved wish keeps its own background too; there its page holds the row.
+    internal fun seasonWish(model: QuotModel): QuotModel? = when (cat) {
+        SEASON_CATEGORY -> seasonRows.firstOrNull { it.id == model.id } ?: model
+        "MFAV" -> model
+        else -> null
+    }
+
+    // The screen's copy of a wish's background only avoids a flash behind its page.
+    internal fun onWishWallChange(wall: Int) {
+        if (cat == SEASON_CATEGORY) binding.qoutWallpaper.setImageResource(Season.background(wall))
     }
 
     private suspend fun readCategory(): List<QuotModel> {
@@ -217,11 +226,7 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
     }
 
     override fun onWallChange(wall: Int) {
-        if (cat == SEASON_CATEGORY) {
-            binding.qoutWallpaper.setImageResource(Season.background(wall))
-        } else {
-            binding.qoutWallpaper.setImageResource(UtilLists.wallpapers[wall])
-        }
+        binding.qoutWallpaper.setImageResource(UtilLists.wallpapers[wall])
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

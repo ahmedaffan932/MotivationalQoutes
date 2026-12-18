@@ -66,7 +66,7 @@ class FullScreenQuoteFragment : Fragment() {
             if (granted) saveQuote() else showToast(R.string.save_failed)
         }
     }
-    private val textToSpeechEngine: TextToSpeech by lazy {
+    private val speech = lazy {
         // Pass in context and the listener.
         TextToSpeech(requireContext(),
             TextToSpeech.OnInitListener { status ->
@@ -76,6 +76,7 @@ class FullScreenQuoteFragment : Fragment() {
                 }
             })
     }
+    private val textToSpeechEngine: TextToSpeech by speech
 
 
     override fun onPause() {
@@ -160,7 +161,7 @@ class FullScreenQuoteFragment : Fragment() {
                 } else if (currentWish != null) {
                     currentWish.wall = Season.nextBackground(currentWish.wall)
                     binding.quotLayout.qoutWallpaper.setImageResource(Season.background(currentWish.wall))
-                    infc.onWallChange(currentWish.wall)
+                    (activity as? FullViewActivity)?.onWishWallChange(currentWish.wall)
                 } else {
                     wallpaperInt = Misc.getNextWallpaper(wallpaperInt)
                     binding.quotLayout.qoutWallpaper.setImageResource(UtilLists.wallpapers[wallpaperInt])
@@ -239,6 +240,9 @@ class FullScreenQuoteFragment : Fragment() {
             val card = binding.quotLayout.root
             val wallpaper = binding.quotLayout.qoutWallpaper
             val hiddenWallpaper = if (seasonQuote == null) View.GONE else View.VISIBLE
+            // A page made before the user changed the background still holds the earlier one: draw the
+            // one that is on screen now.
+            if (seasonQuote == null) wallpaper.setImageResource(UtilLists.wallpapers[wallpaperInt])
             wallpaper.visibility = View.VISIBLE
             val bitmap = try {
                 if (hiddenWallpaper == View.GONE || !card.isLaidOut) {
@@ -336,6 +340,15 @@ class FullScreenQuoteFragment : Fragment() {
     override fun onDestroyView() {
         dismissWallpaperDialog()
         super.onDestroyView()
+    }
+
+    override fun onDestroy() {
+        // Every page opens its own speech engine: close it with the page, or its connection leaks.
+        if (speech.isInitialized()) {
+            textToSpeechEngine.stop()
+            textToSpeechEngine.shutdown()
+        }
+        super.onDestroy()
     }
 
 

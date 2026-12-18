@@ -42,11 +42,15 @@ enum class ShareTarget(val packageName: String?, @StringRes val label: Int, val 
     X("com.twitter.android", R.string.share_x, "x")
 }
 
-internal fun prepareShareDirectory(directory: File) {
+/** An app that was handed a picture may open it later (a draft, a queued message): keep it for a day. */
+internal const val SHARED_KEEP_MILLIS = 24L * 60 * 60 * 1000
+
+internal fun prepareShareDirectory(directory: File, now: Long = System.currentTimeMillis()) {
     if (!directory.mkdirs() && !directory.isDirectory) throw IOException("Cannot create $directory")
     val files = directory.listFiles() ?: throw IOException("Cannot list $directory")
     for (file in files) {
-        if (file.isFile && file.name.startsWith("quote_") && file.name.endsWith(".jpg")) {
+        val ours = file.isFile && file.name.startsWith("quote_") && file.name.endsWith(".jpg")
+        if (ours && now - file.lastModified() > SHARED_KEEP_MILLIS) {
             if (!file.delete()) throw IOException("Cannot delete $file")
         }
     }
@@ -63,8 +67,9 @@ object ShareImage {
         return card.drawToBitmap()
     }
 
+    /** Draws on [source] itself when it can: a second full-screen bitmap is a lot of memory on a tablet. */
     fun withMark(source: Bitmap, appName: String, density: Float): Bitmap {
-        val copy = checkNotNull(source.copy(Bitmap.Config.ARGB_8888, true))
+        val copy = if (source.isMutable) source else checkNotNull(source.copy(Bitmap.Config.ARGB_8888, true))
         val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
             alpha = 217

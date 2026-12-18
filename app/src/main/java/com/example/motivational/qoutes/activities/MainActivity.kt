@@ -70,7 +70,9 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
     private lateinit var binding: ActivityMainBinding
     private lateinit var vMdl: QuotViewModel
     private var arrListTrendingKerosil = ArrayList<QuotModel>()
-    private var hasSeasonRows = false
+    // The card is on Home from the first frame in season, so nothing below it moves a moment later;
+    // it goes only if the wishes turn out to be missing.
+    private var seasonMissing = false
     private var keyboardOpen = false
     private var kerosilSpinnerHandler: Handler? = null
 
@@ -108,7 +110,7 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
 
         binding.etSearch.setOnEditorActionListener(
             OnEditorActionListener { v, actionId, event ->
-                if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE || (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_ENTER)
+                if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE || (event?.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_ENTER)
                 ) {
                     // Check if no view has focus:
                     val view = this.currentFocus
@@ -153,10 +155,12 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         // After a failed import this tries again; otherwise it does nothing.
         QuoteImport.start(this)
         //initialize kerosil list
-        if (!QuoteImport.state.value.mainReady) binding.quotesViewPager.visibility = View.GONE
+        // Hidden but in place while the first import runs: the categories below must not jump when
+        // the trending quotes arrive.
+        if (!QuoteImport.state.value.mainReady) binding.quotesViewPager.visibility = View.INVISIBLE
         lifecycleScope.launch {
             QuoteImport.state.flowWithLifecycle(lifecycle).collect { state ->
-                hasSeasonRows = state.seedReady && vMdl.readByCat(SEASON_CATEGORY).isNotEmpty()
+                seasonMissing = state.seedReady && vMdl.readByCat(SEASON_CATEGORY).isEmpty()
                 updateSeasonVisibility()
             }
         }
@@ -284,7 +288,7 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
     }
 
     private fun updateSeasonVisibility() {
-        val visible = hasSeasonRows && !keyboardOpen && Season.isOn(LocalDate.now())
+        val visible = !seasonMissing && !keyboardOpen && Season.isOn(LocalDate.now())
         binding.cardSeason.visibility = if (visible) View.VISIBLE else View.GONE
         binding.seasonGroupsScroll.visibility = binding.cardSeason.visibility
     }
@@ -348,6 +352,12 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
                 )
             )
         }
+    }
+
+    override fun onDestroy() {
+        // The timer's callback holds this screen: stop it, or a copy left behind by a rotation keeps running.
+        kerosilSpinnerHandler?.removeCallbacksAndMessages(null)
+        super.onDestroy()
     }
 
     override fun onInterfere() {

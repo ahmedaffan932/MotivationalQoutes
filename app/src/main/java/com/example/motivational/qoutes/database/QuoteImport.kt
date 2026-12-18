@@ -42,6 +42,10 @@ object QuoteImport {
         val app = context.applicationContext
         scope.launch {
             try {
+                // Builds before 2.1.0 unpacked 22 MB here; a half-written copy may be left too. It goes
+                // first: on a nearly full phone the space is needed for what follows.
+                val legacy = File(app.filesDir, "quotes.json")
+                if (legacy.exists() && !legacy.delete()) Log.e(TAG, "Could not remove the old quotes.json")
                 val db = AppDatabase.getInstance(app)
                 val mainReady = db.userDao().countMain(SEASON_CATEGORY) > 0
                 progress.value = progress.value.copy(mainReady = mainReady)
@@ -60,9 +64,6 @@ object QuoteImport {
                         progress.value = progress.value.copy(mainReady = true)
                     }
                 }
-                // Builds before 2.1.0 unpacked 22 MB here; a half-written copy may be left too.
-                val legacy = File(app.filesDir, "quotes.json")
-                if (legacy.exists() && !legacy.delete()) Log.e(TAG, "Could not remove the old quotes.json")
             } catch (e: Exception) {
                 report("Quote import failed", e)
                 progress.value = progress.value.copy(failed = true)
@@ -123,6 +124,10 @@ object QuoteImport {
     internal suspend fun importMain(db: AppDatabase, stream: InputStream) {
         db.withTransaction {
             val dao = db.userDao()
+            // The reminder runs in a second process of this app, which imports too. If it finished while
+            // this one waited for the write lock, stop here: the rows carry no ids, so a second pass
+            // would store every quote twice.
+            if (dao.countMain(SEASON_CATEGORY) > 0) return@withTransaction
             for (batch in quoteBatches(stream)) dao.insertMainBatch(batch)
             check(dao.countMain(SEASON_CATEGORY) > 0) { "Archive contained no main quotes" }
         }
