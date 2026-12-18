@@ -107,6 +107,8 @@ dependencies {
     implementation 'com.google.firebase:firebase-crashlytics-ktx'
     implementation 'com.google.firebase:firebase-analytics-ktx'
     implementation "com.android.billingclient:billing:8.3.0"
+    // Google's in-app review: asked after the second share, at most once per season (approved plan, 2.2.0).
+    implementation 'com.google.android.play:review-ktx:2.0.2'
 
     implementation "com.google.dagger:hilt-android:2.48"
     kapt "com.google.dagger:hilt-compiler:2.48"
