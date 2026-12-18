@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -96,6 +97,21 @@ class CardActivity : AppCompatActivity() {
         updatePreview()
         binding.btnCardShare.setOnClickListener { shareCard() }
         binding.btnCardSave.setOnClickListener { requestSave() }
+        keepFocusedFieldInView()
+    }
+
+    /**
+     * The keyboard shrinks the screen, but a scroll view does not move by itself when it shrinks: keep the
+     * field being typed in, and the space under it, above the keyboard. Does nothing once it is in view.
+     */
+    private fun keepFocusedFieldInView() {
+        val below = (56 * resources.displayMetrics.density).roundToInt()
+        binding.root.viewTreeObserver.addOnGlobalLayoutListener {
+            val field = currentFocus
+            if (field === binding.toInput || field === binding.fromInput) {
+                field.requestRectangleOnScreen(Rect(0, 0, field.width, field.height + below), false)
+            }
+        }
     }
 
     private fun sizePreview() {
