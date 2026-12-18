@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -26,6 +27,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.GravityCompat
+import androidx.core.view.doOnPreDraw
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.flowWithLifecycle
@@ -148,12 +150,14 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
 
 
         // Someone who answered on the onboarding's last page is not asked again here.
-        if (!UtilSharedPerefs.getNotificationAsked(this@MainActivity) &&
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !UtilSharedPerefs.getNotificationAsked(this@MainActivity) &&
             ContextCompat.checkSelfPermission(
                 this@MainActivity,
                 Manifest.permission.POST_NOTIFICATIONS
             ) != PackageManager.PERMISSION_GRANTED
         ) {
+            UtilSharedPerefs.setNotificationAsked(this@MainActivity, true)
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
 
@@ -304,9 +308,11 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
             binding.tvSeasonLabel.contentDescription = label
         }
         if (state == CountdownState.Arrived) {
-            if (!UtilSharedPerefs.getConfettiShown(this)) {
-                binding.confettiView.play()
-                UtilSharedPerefs.setConfettiShown(this, true)
+            binding.root.doOnPreDraw {
+                if (homeStarted && !binding.adFrameLayout.isShown && !UtilSharedPerefs.getConfettiShown(this)) {
+                    binding.confettiView.play()
+                    UtilSharedPerefs.setConfettiShown(this, true)
+                }
             }
         } else {
             countdownHandler.postDelayed(countdownTick, Countdown.millisToNextChange(now) + 200L)
@@ -371,12 +377,7 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
         try {
             startActivity(goToMarket)
         } catch (e: ActivityNotFoundException) {
-            startActivity(
-                Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("http://play.google.com/store/apps/details?id=" + applicationContext.packageName)
-                )
-            )
+            AppLinks.open(this, "https://play.google.com/store/apps/details?id=$packageName")
         }
     }
 

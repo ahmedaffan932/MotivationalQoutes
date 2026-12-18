@@ -76,6 +76,7 @@ class OnboardingActivity : AppCompatActivity() {
         }
 
         binding.btnPrimary.setOnClickListener {
+            if (binding.pager.scrollState != ViewPager2.SCROLL_STATE_IDLE) return@setOnClickListener
             val position = binding.pager.currentItem
             if (pages[position].isReminder) onReminderChoice(true)
             else binding.pager.setCurrentItem(position + 1, true)
@@ -112,6 +113,7 @@ class OnboardingActivity : AppCompatActivity() {
     private fun onReminderChoice(allow: Boolean) {
         if (leaving || asking) return
         UtilSharedPerefs.setNotificationAsked(this, true)
+        UtilSharedPerefs.setRemindersDeclined(this, !allow)
         Firebase.analytics.logEvent("onboarding_reminder", bundleOf("choice" to if (allow) "on" else "later"))
         if (allow && needsNotificationPermission()) {
             asking = true

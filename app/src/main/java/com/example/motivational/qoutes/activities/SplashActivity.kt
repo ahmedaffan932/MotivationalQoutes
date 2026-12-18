@@ -57,11 +57,13 @@ class SplashActivity : AppCompatActivity() {
         // First thing on the first screen: the quotes are imported while the user reads this one.
         QuoteImport.start(this)
 
-        if (UtilSharedPerefs.getIsFirstTime(this)) {
-            Firebase.analytics.logEvent("FirstTimeUser", null)
-            UtilSharedPerefs.setIsFirstTime(this, false)
-        } else {
-            Firebase.analytics.logEvent("RetainedUser", null)
+        if (savedInstanceState == null) {
+            if (UtilSharedPerefs.getIsFirstTime(this)) {
+                Firebase.analytics.logEvent("FirstTimeUser", null)
+                UtilSharedPerefs.setIsFirstTime(this, false)
+            } else {
+                Firebase.analytics.logEvent("RetainedUser", null)
+            }
         }
 
         val quotOfSp = UtilSharedPerefs.getQuote(this)

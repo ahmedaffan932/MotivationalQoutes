@@ -10,15 +10,16 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.database.SQLException
 import android.media.RingtoneManager
 import android.os.Build
+import android.util.Log
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.example.motivational.qoutes.R
 import com.example.motivational.qoutes.activities.FullViewActivity
 import com.example.motivational.qoutes.activities.MainActivity
-import com.example.motivational.qoutes.activities.SplashActivity
 import com.example.motivational.qoutes.database.AppDatabase
 import com.example.motivational.qoutes.database.SEASON_CATEGORY
 import com.google.gson.Gson
@@ -30,8 +31,9 @@ import kotlinx.coroutines.launch
 class NotificationReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
-                NotificationScheduler.schedule(context)
+            Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> {
+                NotificationScheduler.schedule(context, replaceDaily = true)
                 return
             }
         }
@@ -46,40 +48,53 @@ class NotificationReceiver : BroadcastReceiver() {
             try {
                 postReminder(app, reminder)
             } finally {
-                pending.finish()
+                try {
+                    if (reminder == Reminder.DAILY) NotificationScheduler.schedule(app, replaceDaily = true)
+                } finally {
+                    pending.finish()
+                }
             }
         }
     }
 
     private fun postReminder(context: Context, reminder: Reminder) {
+        if (ReminderPlan.remindersOff(Build.VERSION.SDK_INT, UtilSharedPerefs.getRemindersDeclined(context))) return
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) return
 
-        val quote = AppDatabase.getInstance(context).userDao().getRandomObject() ?: return
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        val tap: PendingIntent
+        val destination = Intent(context, FullViewActivity::class.java)
         val title: String
         val text: String
         if (reminder == Reminder.NEW_YEAR_EVE) {
             title = context.getString(R.string.new_year_eve_notification_title)
             text = context.getString(R.string.new_year_eve_notification_text)
-            tap = TaskStackBuilder.create(context)
-                .addNextIntent(Intent(context, MainActivity::class.java))
-                .addNextIntent(Intent(context, FullViewActivity::class.java).putExtra("cat", SEASON_CATEGORY))
-                .getPendingIntent(reminder.requestCode, flags) ?: return
+            destination.putExtra("cat", SEASON_CATEGORY)
         } else {
+            val quote = try {
+                AppDatabase.getInstance(context).userDao().getRandomObject()
+            } catch (e: SQLException) {
+                Log.w("NotificationReceiver", "Could not read quote for $reminder", e)
+                return
+            } catch (e: IllegalStateException) {
+                Log.w("NotificationReceiver", "Could not read quote for $reminder", e)
+                return
+            } ?: return
             title = if (reminder == Reminder.DAILY) {
                 QuoteNotificationText.title(quote.Category, context.getString(R.string.app_name))
             } else {
                 context.getString(R.string.new_year_day_notification_title)
             }
             text = quote.Quote
-            val intent = Intent(context, SplashActivity::class.java).putExtra("quote", Gson().toJson(quote))
-            tap = PendingIntent.getActivity(context, reminder.requestCode, intent, flags)
+            destination.putExtra("quote", Gson().toJson(quote)).putExtra("cat", quote.Category)
         }
+        val tap = TaskStackBuilder.create(context)
+            .addNextIntent(Intent(context, MainActivity::class.java))
+            .addNextIntent(destination)
+            .getPendingIntent(reminder.requestCode, flags) ?: return
 
         val channel = if (reminder == Reminder.DAILY) {
             NotificationChannel(

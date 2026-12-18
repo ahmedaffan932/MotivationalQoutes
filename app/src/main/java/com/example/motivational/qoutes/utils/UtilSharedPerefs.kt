@@ -117,6 +117,22 @@ object UtilSharedPerefs {
         sharedPreferancesEditorVar(context).putBoolean("notificationAsked", asked).apply()
     }
 
+    fun getDailyAt(context: Context): Long {
+        return sharedPreferencesVar(context).getLong("dailyAt", 0L)
+    }
+
+    fun setDailyAt(context: Context, at: Long) {
+        sharedPreferancesEditorVar(context).putLong("dailyAt", at).apply()
+    }
+
+    fun getRemindersDeclined(context: Context): Boolean {
+        return sharedPreferencesVar(context).getBoolean("remindersDeclined", false)
+    }
+
+    fun setRemindersDeclined(context: Context, declined: Boolean) {
+        sharedPreferancesEditorVar(context).putBoolean("remindersDeclined", declined).apply()
+    }
+
     fun setIsFullQuote(context: Context, b: Boolean) {
         sharedPreferancesEditorVar(context).putBoolean("isFullQuote", b).apply()
     }

@@ -68,6 +68,7 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
         val openingQuote = intent.getStringExtra("quote")?.let { Gson().fromJson(it, QuotModel::class.java) }
         if (openingQuote != null) {
             cat = openingQuote.Category
+            if (savedInstanceState == null) Firebase.analytics.logEvent("UserFromNotification", null)
             Log.d("logKeyQuote", openingQuote.Quote)
         }
 
@@ -115,7 +116,9 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
         }
         lifecycleScope.launch {
             val quotes = if (favourites) vMdl.readAllFav() else readCategory()
-            val rows = if (openingQuote == null) quotes else listOf(openingQuote) + quotes
+            val rows = if (openingQuote == null) quotes else {
+                listOf(openingQuote) + quotes.filter { it.id != openingQuote.id }
+            }
             binding.quotesViewPager.offscreenPageLimit = 1
             if (seasonMode) {
                 seasonRows = if (openingQuote == null) rows else rows.distinctBy { it.id }

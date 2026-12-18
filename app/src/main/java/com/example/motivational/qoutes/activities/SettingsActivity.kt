@@ -67,12 +67,7 @@ class SettingsActivity : AppCompatActivity() {
         try {
             startActivity(goToMarket)
         } catch (e: ActivityNotFoundException) {
-            startActivity(
-                Intent(
-                    Intent.ACTION_VIEW,
-                    Uri.parse("http://play.google.com/store/apps/details?id=" + applicationContext.packageName)
-                )
-            )
+            AppLinks.open(this, "https://play.google.com/store/apps/details?id=$packageName")
         }
     }
 
