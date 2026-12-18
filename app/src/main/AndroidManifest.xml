@@ -49,13 +49,14 @@
                 android:name="android.app.lib_name"
                 android:value="" />
         </activity>
+        <!-- The daily quote and the New Year reminders. Only the alarm (an explicit intent) and the
+             system reach it; it runs in the app's own process, so it never imports the quotes twice. -->
         <receiver android:name=".utils.NotificationReceiver"
             android:enabled="true"
-            android:exported="true"
-            android:process=":remote">
+            android:exported="false">
             <intent-filter>
-                <action android:name="com.project.ActionSetter" >
-                </action>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
         <provider

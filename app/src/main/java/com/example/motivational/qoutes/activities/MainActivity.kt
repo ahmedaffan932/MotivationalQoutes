@@ -124,7 +124,7 @@ class MainActivity : AppCompatActivity(), InterfaceUserInterfere {
                 }
                 false
             })
-        NotificationScheduler().scheduleNotification(application)
+        NotificationScheduler.schedule(this)
 
         binding.etSearch.addTextChangedListener(object : TextWatcher {
             override fun afterTextChanged(s: Editable?) {}
