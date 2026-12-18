@@ -84,6 +84,7 @@
     <string name="share_failed">Could not share the picture</string>
     <string name="saved">Saved to your gallery</string>
     <string name="save_failed">Could not save the picture</string>
+    <string name="save_permission_off">Storage is off for Daily Quotes. Turn it on in Settings, Apps, Daily Quotes, Permissions.</string>
     <string name="wallpaper_updated">Wallpaper updated</string>
     <string name="wallpaper_failed">Could not set the wallpaper</string>
     <string name="filler_quote">Either you run the day or the day runs you</string>

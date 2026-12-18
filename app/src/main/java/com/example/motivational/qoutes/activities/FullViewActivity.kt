@@ -37,6 +37,8 @@ import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal fun pageId(row: QuotModel?, position: Int): Long = row?.id?.toLong() ?: (Long.MIN_VALUE + position)
+
 class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
     private lateinit var binding: ActivityFullViewBinding
     private var cat = ""
@@ -213,6 +215,10 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
         fa: FragmentActivity, private val pages: List<QuotModel?>
     ) : FragmentStateAdapter(fa) {
         override fun getItemCount() = pages.size
+
+        override fun getItemId(position: Int): Long = pageId(pages[position], position)
+
+        override fun containsItem(itemId: Long): Boolean = pages.indices.any { getItemId(it) == itemId }
 
         override fun createFragment(position: Int): Fragment {
             return FullScreenQuoteFragment.newInstance(pages[position], position)

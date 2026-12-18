@@ -21,13 +21,13 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.doOnPreDraw
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.example.motivational.qoutes.R
 import com.example.motivational.qoutes.activities.CardActivity
 import com.example.motivational.qoutes.activities.FullViewActivity
+import com.example.motivational.qoutes.database.AppDatabase
 import com.example.motivational.qoutes.database.QuotModel
-import com.example.motivational.qoutes.database.QuotViewModel
+import com.example.motivational.qoutes.database.QuotRepository
 import com.example.motivational.qoutes.databinding.FragmentFullScreenQuoteBinding
 import com.example.motivational.qoutes.interfaces.InterfaceMisClick
 import com.example.motivational.qoutes.utils.*
@@ -36,9 +36,9 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.shape.ShapeAppearanceModel
 import com.google.firebase.analytics.ktx.analytics
 import com.google.firebase.ktx.Firebase
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -58,14 +58,23 @@ class FullScreenQuoteFragment : Fragment() {
     // A wish or classic quote keeps its author line wherever it is shown, Favourites included.
     private val cardText: String?
         get() = (seasonQuote ?: param1)?.let { if (Season.isSeasonal(it)) Season.cardText(it) else it.Quote }
-    private lateinit var vMdl: QuotViewModel
+    private lateinit var repository: QuotRepository
     private lateinit var infc: InterfaceMisClick
     private var imageJob: Job? = null
+    private var favouriteWriteRunning = false
     private val cardTapGuard = TapGuard()
     private var wallpaperDialog: CustomDialog? = null
     private val requestWritePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (param1 != null && view != null) {
-            if (granted) saveQuote() else showToast(R.string.save_failed)
+            if (granted) {
+                saveQuote()
+            } else if (Build.VERSION.SDK_INT in Build.VERSION_CODES.O..Build.VERSION_CODES.P &&
+                !shouldShowRequestPermissionRationale(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            ) {
+                showToast(R.string.save_permission_off, Toast.LENGTH_LONG)
+            } else {
+                showToast(R.string.save_failed)
+            }
         }
     }
     private val speech = lazy {
@@ -130,7 +139,7 @@ class FullScreenQuoteFragment : Fragment() {
                 }
 
             })
-        vMdl = ViewModelProvider(this)[QuotViewModel::class.java]
+        repository = QuotRepository(AppDatabase.getInstance(requireContext().applicationContext).userDao())
         infc = activity as InterfaceMisClick
 
         binding.mView.visibility = View.VISIBLE
@@ -200,13 +209,19 @@ class FullScreenQuoteFragment : Fragment() {
             textToSpeechEngine.speak(cardText, TextToSpeech.QUEUE_FLUSH, null, "tts1")
         }
         binding.btnFav.setOnClickListener {
+            if (favouriteWriteRunning) return@setOnClickListener
             // A filler page has no quote to save; updateQoute(null) crashed the app.
             val quote = seasonQuote ?: param1 ?: return@setOnClickListener
+            favouriteWriteRunning = true
             quote.isFav = if (quote.isFav == 1) 0 else 1
-            CoroutineScope(Dispatchers.IO).launch {
-                vMdl.updateQoute(quote)
-            }
             updateUi()
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    withContext(Dispatchers.IO + NonCancellable) { repository.updateQoute(quote) }
+                } finally {
+                    favouriteWriteRunning = false
+                }
+            }
         }
         binding.btnCopy.setOnClickListener {
             Misc.copyToClip(requireContext(), cardText ?: "")
@@ -341,8 +356,8 @@ class FullScreenQuoteFragment : Fragment() {
         ))
     }
 
-    private fun showToast(@StringRes message: Int) {
-        if (isAdded) Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+    private fun showToast(@StringRes message: Int, duration: Int = Toast.LENGTH_SHORT) {
+        if (isAdded) Toast.makeText(requireContext(), message, duration).show()
     }
 
     private fun dismissWallpaperDialog() {

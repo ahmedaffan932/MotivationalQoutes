@@ -64,7 +64,15 @@ class CardActivity : AppCompatActivity() {
     private var requestingPermission = false
     private val requestWritePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         requestingPermission = false
-        if (granted) saveCard() else showToast(R.string.save_failed)
+        if (granted) {
+            saveCard()
+        } else if (Build.VERSION.SDK_INT in Build.VERSION_CODES.O..Build.VERSION_CODES.P &&
+            !shouldShowRequestPermissionRationale(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        ) {
+            Toast.makeText(this, R.string.save_permission_off, Toast.LENGTH_LONG).show()
+        } else {
+            showToast(R.string.save_failed)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

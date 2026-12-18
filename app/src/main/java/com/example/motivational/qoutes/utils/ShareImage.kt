@@ -80,7 +80,19 @@ object ShareImage {
             setShadowLayer(2f * density, 0f, density, Color.DKGRAY)
         }
         val baseline = copy.height - 20f * density - paint.descent()
-        Canvas(copy).drawText(appName, copy.width / 2f, baseline, paint)
+        val centerX = copy.width / 2f
+        val halfWidth = paint.measureText(appName) / 2f + 8f * density
+        val metrics = paint.fontMetrics
+        val top = baseline + metrics.ascent - 4f * density
+        val bottom = baseline + metrics.descent + 4f * density
+        val radius = (bottom - top) / 2f
+        val pill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.BLACK
+            alpha = 90
+        }
+        val canvas = Canvas(copy)
+        canvas.drawRoundRect(centerX - halfWidth, top, centerX + halfWidth, bottom, radius, radius, pill)
+        canvas.drawText(appName, centerX, baseline, paint)
         return copy
     }
 

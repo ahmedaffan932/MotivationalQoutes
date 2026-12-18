@@ -59,9 +59,9 @@ class SplashActivity : AppCompatActivity() {
 
         if (UtilSharedPerefs.getIsFirstTime(this)) {
             Firebase.analytics.logEvent("FirstTimeUser", null)
+            UtilSharedPerefs.setIsFirstTime(this, false)
         } else {
             Firebase.analytics.logEvent("RetainedUser", null)
-            UtilSharedPerefs.setIsFirstTime(this, false)
         }
 
         val quotOfSp = UtilSharedPerefs.getQuote(this)
