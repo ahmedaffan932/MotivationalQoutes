@@ -125,7 +125,40 @@ def icons(out):
     print('icons written')
 
 
+def feature(out):
+    """The Play feature graphic, 1024 x 500. Play may crop the edges: the words stay in the middle."""
+    canvas(1024, 500)
+    rng = random.Random(202703)
+    a = bg.gradient([(0, '#050b28'), (0.6, '#0b1748'), (1, '#16215a')])
+    a += bg.radial(0.5, 0.45, 0.60, (60, 80, 200), 0.45)
+    a += bg.stars_layer(rng, 170, sparkles=12) * 0.7
+    a += bg.fireworks_layer(rng, [(0.115, 0.30, 0.105, bg.GOLD, 60), (0.885, 0.27, 0.120, bg.PALE_GOLD, 64),
+                                  (0.060, 0.80, 0.060, bg.ROSE, 40), (0.940, 0.78, 0.070, bg.CYAN, 44)])
+    a += bg.bokeh_layer(rng, 14, [bg.GOLD, bg.PALE_GOLD], y_range=(0.90, 1.05), size=(0.015, 0.04),
+                        strength=(0.05, 0.14))
+    img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGBA')
+
+    def place(layer, cy):
+        shadow = Image.new('RGBA', layer.size, (3, 6, 24, 0))
+        shadow.putalpha(layer.getchannel('A').point(lambda v: int(v * 0.7)))
+        x = (bg.SW - layer.size[0]) // 2
+        y = int(bg.SH * cy) - layer.size[1] // 2
+        img.alpha_composite(bg.blur(shadow, 4), (x, y + int(bg.SH * 0.012)))
+        img.alpha_composite(layer, (x, y))
+
+    place(gold_text('HAPPY NEW YEAR', int(bg.SW * 0.058), int(bg.SW * 0.0020)), 0.230)
+    place(gold_text('2027', int(bg.SW * 0.185), int(bg.SW * 0.0070)), 0.520)
+    words = gold_text('Wishes, quotes and status to share', int(bg.SW * 0.034), int(bg.SW * 0.0008))
+    white = Image.new('RGBA', words.size, (255, 255, 255, 0))
+    white.putalpha(words.getchannel('A'))
+    place(white, 0.815)
+    path = os.path.join(out, 'feature_1024x500.png')
+    img.convert('RGB').resize((1024, 500), Image.LANCZOS).save(path)
+    print(path, os.path.getsize(path) // 1024, 'KB')
+
+
 if __name__ == '__main__':
     os.makedirs(sys.argv[1], exist_ok=True)
     hero(sys.argv[1])
     icons(sys.argv[1])
+    feature(sys.argv[1])
