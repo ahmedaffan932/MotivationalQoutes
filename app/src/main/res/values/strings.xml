@@ -19,6 +19,9 @@
     <string name="onboarding_reminder_body">Start each day with one good thought. We send it around 9 in the morning. You can turn it off in your phone\'s settings.</string>
     <string name="onboarding_reminder_sample">Little strokes fell great oaks.\n\n— Benjamin Franklin</string>
     <string name="daily_quote_channel_name">Daily quote</string>
+    <string name="daily_quote_setting">Daily quote</string>
+    <string name="daily_quote_setting_hint">A quote every morning around 9 am</string>
+    <string name="daily_quote_notifications_off">Notifications are off for Daily Quotes. Turn them on in your phone\'s settings.</string>
     <string name="daily_quote_channel_description">One quote every morning</string>
     <string name="new_year_channel_name">New Year reminders</string>
     <string name="new_year_eve_notification_title">Send your New Year wishes</string>

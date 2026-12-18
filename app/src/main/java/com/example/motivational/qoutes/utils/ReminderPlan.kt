@@ -12,8 +12,6 @@ enum class Reminder(val action: String, val requestCode: Int) {
 object ReminderPlan {
     const val DAILY_HOUR = 9
 
-    fun remindersOff(sdk: Int, declined: Boolean): Boolean = sdk < 33 && declined
-
     fun nextDaily(now: ZonedDateTime): ZonedDateTime {
         val today = now.toLocalDate()
         val morning = today.atTime(DAILY_HOUR, 0).atZone(now.zone)

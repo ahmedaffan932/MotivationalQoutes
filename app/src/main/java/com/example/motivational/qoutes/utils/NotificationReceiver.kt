@@ -58,7 +58,7 @@ class NotificationReceiver : BroadcastReceiver() {
     }
 
     private fun postReminder(context: Context, reminder: Reminder) {
-        if (ReminderPlan.remindersOff(Build.VERSION.SDK_INT, UtilSharedPerefs.getRemindersDeclined(context))) return
+        if (UtilSharedPerefs.getRemindersDeclined(context)) return
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

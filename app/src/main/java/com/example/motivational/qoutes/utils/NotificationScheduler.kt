@@ -4,7 +4,6 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import java.time.ZonedDateTime
 
 object NotificationScheduler {
@@ -24,7 +23,7 @@ object NotificationScheduler {
             legacy.cancel()
         }
 
-        if (ReminderPlan.remindersOff(Build.VERSION.SDK_INT, UtilSharedPerefs.getRemindersDeclined(app))) {
+        if (UtilSharedPerefs.getRemindersDeclined(app)) {
             for (reminder in Reminder.values()) {
                 existingPendingIntent(app, reminder)?.let {
                     alarmManager.cancel(it)

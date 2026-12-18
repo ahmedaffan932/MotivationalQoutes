@@ -1,7 +1,6 @@
 package com.example.motivational.qoutes.utils
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDateTime
@@ -10,13 +9,6 @@ import java.time.ZonedDateTime
 
 class ReminderPlanTest {
     private fun karachi(time: String) = LocalDateTime.parse(time).atZone(ZoneId.of("Asia/Karachi"))
-
-    @Test
-    fun declinedRemindersAreOffOnlyBelowAndroid13() {
-        assertTrue(ReminderPlan.remindersOff(32, declined = true))
-        assertFalse(ReminderPlan.remindersOff(33, declined = true))
-        assertFalse(ReminderPlan.remindersOff(30, declined = false))
-    }
 
     @Test
     fun dailyUsesTheNextLocalNine() {

@@ -117,7 +117,8 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
         lifecycleScope.launch {
             val quotes = if (favourites) vMdl.readAllFav() else readCategory()
             val rows = if (openingQuote == null) quotes else {
-                listOf(openingQuote) + quotes.filter { it.id != openingQuote.id }
+                val first = quotes.firstOrNull { it.id == openingQuote.id } ?: openingQuote
+                listOf(first) + quotes.filter { it.id != openingQuote.id }
             }
             binding.quotesViewPager.offscreenPageLimit = 1
             if (seasonMode) {
@@ -136,7 +137,7 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
                 showSeasonGroup(savedInstanceState?.getInt("page", position) ?: position)
             } else {
                 lstQuot = withContext(Dispatchers.Default) { pagerRows(rows) }
-                showPages(position)
+                showPages(savedInstanceState?.getInt("page", position) ?: position)
             }
             myLoader?.dismiss()
         }
@@ -250,9 +251,9 @@ class FullViewActivity : AppCompatActivity(), InterfaceMisClick {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putInt("page", binding.quotesViewPager.currentItem)
         if (cat == SEASON_CATEGORY) {
             outState.putString("group", selectedGroup)
-            outState.putInt("page", binding.quotesViewPager.currentItem)
             outState.putBundle("walls", Bundle().apply {
                 for (row in seasonRows) putInt(row.id.toString(), row.wall)
             })
