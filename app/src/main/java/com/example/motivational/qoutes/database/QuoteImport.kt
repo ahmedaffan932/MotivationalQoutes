@@ -31,8 +31,9 @@ object QuoteImport {
     val state: StateFlow<ImportState> = progress.asStateFlow()
 
     /**
-     * Safe to call from anywhere, any number of times: one run per process. After a failed run the
-     * next call tries again (Home and the quote screen call it when they open).
+     * Safe to call any number of times: one run per process. Called by the screens only (the start
+     * screen, Home, the quote screen), never from Application.onCreate: a process without a screen can
+     * be paused by Android in the middle of the import. After a failed run the next call tries again.
      */
     @Synchronized
     fun start(context: Context) {

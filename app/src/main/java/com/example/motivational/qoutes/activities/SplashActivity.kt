@@ -19,6 +19,7 @@ import com.example.motivational.qoutes.ads.AdmobNativeAds
 import com.example.motivational.qoutes.ads.Ads
 import com.example.motivational.qoutes.ads.LoadAdCallBack
 import com.example.motivational.qoutes.database.QuotModel
+import com.example.motivational.qoutes.database.QuoteImport
 import com.example.motivational.qoutes.databinding.ActivitySplashBinding
 import com.example.motivational.qoutes.utils.CustomDialog
 import com.example.motivational.qoutes.utils.UtilLists
@@ -45,6 +46,9 @@ class SplashActivity : AppCompatActivity() {
         SystemBars.edgeToEdge(this)
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // First thing on the first screen: the quotes are imported while the user reads this one.
+        QuoteImport.start(this)
 
         if (UtilSharedPerefs.getIsFirstTime(this)) {
             Firebase.analytics.logEvent("FirstTimeUser", null)
